@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIDI Controller Editor</title>
+<style>
+:root{--bg:#15171c;--card:#1f232b;--line:#343a46;--text:#e9ecf1;--mute:#98a1b0;--acc:#ffb020}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif;padding:20px 16px}
+main{max-width:860px;margin:auto}h1{font-size:20px;margin:0}
+header,.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}header h1{margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card.dirty{border-color:var(--acc)}.card h2{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between;color:var(--mute)}
+.card h2 b{color:var(--text)}
+label{display:block;color:var(--mute);font-size:12px;margin-top:8px}
+select,input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}
+select:disabled,input:disabled,button:disabled{opacity:.45}
+.bar label{margin:0;display:flex;gap:6px;align-items:center}.bar select{width:auto}
+button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#1a1200;font-weight:600}
+#status{color:var(--mute);min-height:20px}.hint{font-size:11px;color:var(--mute);margin:6px 0 0;min-height:32px}
+</style></head><body><main>
+<header><h1>MIDI Controller Editor</h1><button id="connect" class="main">Hubungkan</button></header>
+<p id="status">Belum terhubung. Tutup Serial Monitor Arduino IDE dulu, lalu klik Hubungkan.</p>
+<div class="grid" id="grid"></div>
+<div class="bar">
+<label>MIDI channel <select id="ch"></select></label>
+<label><input type="checkbox" id="sync" checked> Sync status dari pedal</label>
+</div>
+<div class="bar"><button id="save" class="main" disabled>Simpan ke controller</button><button id="reload" disabled>Baca ulang</button></div>
+</main>
+<script>
+// [nama, nomor default]; indeks = kode fungsi di firmware
+const FN=[["FX1",44],["FX2",49],["Drive",45],["Delay",50],["EQ",48],["Tuner",58],["Scene 1",82],["Scene 2",83],["Custom CC",20],["Program Change (PC)",0]];
+const $=id=>document.getElementById(id);
+let port,writer,lines=[],waiter=null,busy=false,saved=null;
+let cfg=[0,1,6,2,4,7].map(f=>({fn:f,num:FN[f][1],led:0}));
+let ch=1,sync=1;
+
+for(let i=1;i<=16;i++)$('ch').add(new Option(i,i));
+cfg.forEach((_,i)=>{
+  const d=document.createElement('section');d.className='card';
+  d.innerHTML=`<h2>Tombol ${i+1} (D${i+2}) <b></b></h2>
+  <label>Fungsi<select class="fn"><optgroup label="Preset"></optgroup><optgroup label="Custom"></optgroup></select></label>
+  <label><span class="numlbl"></span><input class="num" type="number" min="0" max="127"></label>
+  <label>LED state<select class="led"><option value="0">Toggle</option><option value="1">Momentary</option></select></label>
+  <p class="hint"></p>`;
+  const sel=d.querySelector('.fn');
+  FN.forEach((f,k)=>sel.children[k<8?0:1].append(new Option(k==8?'Custom CC':f[0],k)));
+  sel.onchange=()=>{cfg[i]={fn:+sel.value,num:FN[sel.value][1],led:0};render()};
+  d.querySelector('.num').oninput=e=>{cfg[i].num=e.target.value===''?NaN:+e.target.value;mark()};
+  d.querySelector('.led').onchange=e=>{cfg[i].led=+e.target.value;render()};
+  $('grid').append(d);
+});
+
+function hint(c){
+  if(c.fn==8)return c.led?'Tekan kirim 127, lepas kirim 0. LED nyala selama ditahan.':'Tiap tekan bergantian 127 / 0. LED mengikuti.';
+  if(c.fn==9)return c.led?'Kirim PC saat ditekan. LED nyala selama ditahan.':'Kirim PC tiap tekan. LED bergantian nyala / mati.';
+  if(c.fn>=6)return 'Tekan lagi untuk kembali ke BASE. LED ikut scene di pedal.';
+  if(c.fn==5)return 'Toggle. LED lokal, tidak disync dari pedal.';
+  return 'Toggle. LED ikut status di pedal.';
+}
+function render(){
+  [...$('grid').children].forEach((d,i)=>{
+    const c=cfg[i];
+    d.querySelector('b').textContent=c.fn<8?FN[c.fn][0]:c.fn==8?'CC':'PC';
+    d.querySelector('.fn').value=c.fn;
+    d.querySelector('.num').value=c.num;
+    d.querySelector('.numlbl').textContent=c.fn==9?'Nomor program (0-127)':'Nomor CC (0-127)';
+    const led=d.querySelector('.led');led.value=c.led;led.disabled=c.fn<8;
+    d.querySelector('.hint').textContent=hint(c);
+  });
+  $('ch').value=ch;$('sync').checked=!!sync;mark();
+}
+const valid=c=>Number.isInteger(c.num)&&c.num>=0&&c.num<=127;
+function mark(){
+  [...$('grid').children].forEach((d,i)=>d.classList.toggle('dirty',!!saved&&JSON.stringify(cfg[i])!==JSON.stringify(saved[i])));
+  $('save').disabled=!port||busy||!saved||!cfg.every(valid);
+  $('reload').disabled=!port||busy;
+}
+const say=t=>$('status').textContent=t;
+$('ch').onchange=e=>ch=+e.target.value;
+$('sync').onchange=e=>sync=e.target.checked?1:0;
+
+async function readLoop(p){
+  const reader=p.readable.getReader(),dec=new TextDecoder();let buf='';
+  try{for(;;){const{value,done}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const parts=buf.split('\n');buf=parts.pop();
+    for(const l of parts){lines.push(l.trim());waiter&&waiter()}}
+  }catch(e){}
+  port=null;saved=null;say('Koneksi terputus. Klik Hubungkan lagi.');$('connect').disabled=false;mark();
+}
+// Kirim perintah, kumpulkan baris sampai kondisi selesai. Baris debug diabaikan.
+function ask(cmd,isEnd,ms=1500){
+  return new Promise((ok,no)=>{
+    lines=[];const got=[];
+    const t=setTimeout(()=>{waiter=null;no(new Error('Tidak ada balasan untuk '+cmd))},ms);
+    waiter=()=>{while(lines.length){const l=lines.shift();got.push(l);
+      if(isEnd(l)){clearTimeout(t);waiter=null;ok(got);return}}};
+    writer.write(new TextEncoder().encode(cmd+'\n')).catch(no);
+  });
+}
+async function command(cmd){
+  const r=await ask(cmd,l=>l==='OK'||l==='ERR');
+  if(r.at(-1)!=='OK')throw new Error('Controller menolak '+cmd);
+}
+async function load(){
+  const r=await ask('GETX',l=>l==='END');let n=0;
+  for(const l of r){const p=l.split(',');
+    if(p[0]==='BTN'){cfg[p[1]-1]={fn:+p[2],num:+p[3],led:+p[4]};n++}
+    if(p[0]==='CH')ch=+p[1];
+    if(p[0]==='SYNC')sync=+p[1];}
+  if(n!==6)throw new Error('Data tidak lengkap, coba Baca ulang');
+  saved=structuredClone(cfg);render();
+}
+async function run(fn){
+  busy=true;mark();
+  try{await fn()}catch(e){say(e.message)}
+  busy=false;mark();
+}
+$('connect').onclick=()=>run(async()=>{
+  if(!navigator.serial)throw new Error('Browser ini tidak mendukung Web Serial. Pakai Chrome atau Edge di komputer.');
+  const p=await navigator.serial.requestPort();
+  await p.open({baudRate:115200});
+  port=p;writer=p.writable.getWriter();readLoop(p);$('connect').disabled=true;
+  say('Menunggu Arduino selesai boot...');
+  await new Promise(r=>setTimeout(r,2500)); // Uno reset saat port dibuka
+  await command('DBG,0');
+  const v=await ask('VER',l=>l.startsWith('VER,'));
+  if(v.at(-1)!=='VER,sync-4')throw new Error('Firmware '+v.at(-1).slice(4)+' terdeteksi. Upload sync-4 dulu.');
+  await load();say('Terhubung. Konfigurasi terbaca.');
+});
+$('reload').onclick=()=>run(async()=>{await load();say('Konfigurasi dibaca ulang.')});
+$('save').onclick=()=>run(async()=>{
+  say('Menyimpan...');
+  for(const[i,c]of cfg.entries())await command(`SETB,${i+1},${c.fn},${c.num},${c.led}`);
+  await command('SETCH,'+ch);await command('SETSYNC,'+sync);
+  await load();say('Tersimpan di controller.');
+});
+render();
+</script></body></html>
