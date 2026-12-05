@@ -19,8 +19,8 @@ button{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 button.main{background:var(--acc);border-color:var(--acc);color:#1a1200;font-weight:600}
 #status{color:var(--mute);min-height:20px}.hint{font-size:11px;color:var(--mute);margin:6px 0 0;min-height:32px}
 </style></head><body><main>
-<header><h1>MIDI Controller Editor</h1><button id="connect" class="main">Hubungkan</button></header>
-<p id="status">Belum terhubung. Tutup Serial Monitor Arduino IDE dulu, lalu klik Hubungkan.</p>
+<header><h1>MIDI Controller Editor</h1><button id="connect" class="main">Hubungkan</button><button id="usb">Hubungkan USB (Android)</button></header>
+<p id="status">Belum terhubung. Di komputer pakai Hubungkan. Di Android pakai Hubungkan USB.</p>
 <div class="grid" id="grid"></div>
 <div class="bar">
 <label>MIDI channel <select id="ch"></select></label>
@@ -32,7 +32,7 @@ button.main{background:var(--acc);border-color:var(--acc);color:#1a1200;font-wei
 // [nama, nomor default]; indeks = kode fungsi di firmware
 const FN=[["FX1",44],["FX2",49],["Drive",45],["Delay",50],["EQ",48],["Tuner",58],["Scene 1",82],["Scene 2",83],["Custom CC",20],["Program Change (PC)",0]];
 const $=id=>document.getElementById(id);
-let port,writer,lines=[],waiter=null,busy=false,saved=null;
+let port,lines=[],waiter=null,busy=false,saved=null;
 let cfg=[0,1,6,2,4,7].map(f=>({fn:f,num:FN[f][1],led:0}));
 let ch=1,sync=1;
 
@@ -81,14 +81,62 @@ const say=t=>$('status').textContent=t;
 $('ch').onchange=e=>ch=+e.target.value;
 $('sync').onchange=e=>sync=e.target.checked?1:0;
 
-async function readLoop(p){
-  const reader=p.readable.getReader(),dec=new TextDecoder();let buf='';
-  try{for(;;){const{value,done}=await reader.read();if(done)break;
-    buf+=dec.decode(value,{stream:true});const parts=buf.split('\n');buf=parts.pop();
+// Transport: { read() -> Uint8Array | null, write(bytes) }
+async function readLoop(t){
+  const dec=new TextDecoder();let buf='';
+  try{for(;;){const v=await t.read();if(!v)break;
+    buf+=dec.decode(v,{stream:true});const parts=buf.split('\n');buf=parts.pop();
     for(const l of parts){lines.push(l.trim());waiter&&waiter()}}
   }catch(e){}
-  port=null;saved=null;say('Koneksi terputus. Klik Hubungkan lagi.');$('connect').disabled=false;mark();
+  if(port!==t)return;
+  port=null;saved=null;say('Koneksi terputus. Cabut, colok lagi, lalu muat ulang halaman.');mark();
 }
+
+async function openSerial(){
+  if(!navigator.serial)throw new Error('Web Serial tidak tersedia. Di Android pakai Hubungkan USB.');
+  const p=await navigator.serial.requestPort();
+  await p.open({baudRate:115200});
+  const r=p.readable.getReader(),w=p.writable.getWriter();
+  return{read:async()=>{const{value,done}=await r.read();return done?null:value},write:b=>w.write(b)};
+}
+
+// WebUSB: driver kecil untuk CH340 (clone) dan CDC-ACM (Uno asli), 115200 8N1
+async function openUsb(){
+  if(!navigator.usb)throw new Error('WebUSB tidak tersedia. Buka lewat alamat https di Chrome.');
+  const d=await navigator.usb.requestDevice({filters:[]});
+  await d.open();
+  if(!d.configuration)await d.selectConfiguration(1);
+  const ifs=d.configuration.interfaces;
+  const ch340=d.vendorId===0x1A86;
+  const data=ch340?ifs[0]:ifs.find(f=>f.alternates[0].interfaceClass===10);
+  if(!data)throw new Error('Chip USB tidak dikenali (ID '+d.vendorId.toString(16)+':'+d.productId.toString(16)+')');
+  const ctl=ch340?null:ifs.find(f=>f.alternates[0].interfaceClass===2);
+  if(ctl)await d.claimInterface(ctl.interfaceNumber);
+  await d.claimInterface(data.interfaceNumber);
+  const ep=dir=>data.alternates[0].endpoints.find(e=>e.type==='bulk'&&e.direction===dir);
+  const inEp=ep('in'),outEp=ep('out');
+  if(ch340){
+    const out=(request,value,index)=>d.controlTransferOut({requestType:'vendor',recipient:'device',request,value,index});
+    await out(0xA1,0,0);           // init
+    await out(0x9A,0x1312,0xCC83); // 115200
+    await out(0x9A,0x2518,0x00C3); // 8N1, RX+TX aktif
+    await out(0xA4,0xFF,0);        // DTR/RTS lepas
+    await out(0xA4,0x9F,0);        // DTR/RTS aktif (Arduino reset)
+  }else{
+    const index=ctl?ctl.interfaceNumber:0;
+    const out=(request,value,body)=>d.controlTransferOut({requestType:'class',recipient:'interface',request,value,index},body);
+    await out(0x20,0,new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8])); // line coding
+    await out(0x22,0);
+    await out(0x22,3); // DTR/RTS
+  }
+  return{
+    read:async()=>{const r=await d.transferIn(inEp.endpointNumber,inEp.packetSize);
+      if(r.status!=='ok')return null;
+      return new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength)},
+    write:b=>d.transferOut(outEp.endpointNumber,b)
+  };
+}
+
 // Kirim perintah, kumpulkan baris sampai kondisi selesai. Baris debug diabaikan.
 function ask(cmd,isEnd,ms=1500){
   return new Promise((ok,no)=>{
@@ -96,7 +144,7 @@ function ask(cmd,isEnd,ms=1500){
     const t=setTimeout(()=>{waiter=null;no(new Error('Tidak ada balasan untuk '+cmd))},ms);
     waiter=()=>{while(lines.length){const l=lines.shift();got.push(l);
       if(isEnd(l)){clearTimeout(t);waiter=null;ok(got);return}}};
-    writer.write(new TextEncoder().encode(cmd+'\n')).catch(no);
+    port.write(new TextEncoder().encode(cmd+'\n')).catch(no);
   });
 }
 async function command(cmd){
@@ -117,18 +165,18 @@ async function run(fn){
   try{await fn()}catch(e){say(e.message)}
   busy=false;mark();
 }
-$('connect').onclick=()=>run(async()=>{
-  if(!navigator.serial)throw new Error('Browser ini tidak mendukung Web Serial. Pakai Chrome atau Edge di komputer.');
-  const p=await navigator.serial.requestPort();
-  await p.open({baudRate:115200});
-  port=p;writer=p.writable.getWriter();readLoop(p);$('connect').disabled=true;
+const connect=open=>run(async()=>{
+  const t=await open();
+  port=t;readLoop(t);$('connect').disabled=$('usb').disabled=true;
   say('Menunggu Arduino selesai boot...');
   await new Promise(r=>setTimeout(r,2500)); // Uno reset saat port dibuka
-  await command('DBG,0');
+  await command('DBG,0').catch(()=>command('DBG,0'));
   const v=await ask('VER',l=>l.startsWith('VER,'));
   if(v.at(-1)!=='VER,sync-4')throw new Error('Firmware '+v.at(-1).slice(4)+' terdeteksi. Upload sync-4 dulu.');
   await load();say('Terhubung. Konfigurasi terbaca.');
 });
+$('connect').onclick=()=>connect(openSerial);
+$('usb').onclick=()=>connect(openUsb);
 $('reload').onclick=()=>run(async()=>{await load();say('Konfigurasi dibaca ulang.')});
 $('save').onclick=()=>run(async()=>{
   say('Menyimpan...');
