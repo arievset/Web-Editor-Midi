@@ -1,97 +1,424 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MIDI Controller Editor</title>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SPM MIDCON Editor</title>
 <style>
-:root{--bg:#15171c;--card:#1f232b;--line:#343a46;--text:#e9ecf1;--mute:#98a1b0;--acc:#ffb020}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif;padding:20px 16px}
-main{max-width:860px;margin:auto}h1{font-size:20px;margin:0}
-header,.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}header h1{margin-right:auto}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.card.dirty{border-color:var(--acc)}.card h2{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between;color:var(--mute)}
-.card h2 b{color:var(--text)}
-label{display:block;color:var(--mute);font-size:12px;margin-top:8px}
-select,input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}
-select:disabled,input:disabled,button:disabled{opacity:.45}
-.bar label{margin:0;display:flex;gap:6px;align-items:center}.bar select{width:auto}
-button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
-button.main{background:var(--acc);border-color:var(--acc);color:#1a1200;font-weight:600}
-#status{color:var(--mute);min-height:20px}.hint{font-size:11px;color:var(--mute);margin:6px 0 0;min-height:32px}
-</style></head><body><main>
-<header><h1>MIDI Controller Editor</h1><button id="connect" class="main">Hubungkan</button><button id="usb">Hubungkan USB (Android)</button></header>
-<p id="status">Belum terhubung. Di komputer pakai Hubungkan. Di Android pakai Hubungkan USB.</p>
-<div class="grid" id="grid"></div>
-<div class="bar">
-<label>MIDI channel <select id="ch"></select></label>
-<label><input type="checkbox" id="sync" checked> Sync status dari pedal</label>
+:root{
+  --bg:#0b0d12;--bg2:#10131a;--panel:#151922;--panel2:#1b2030;--line:#262c3b;--line2:#323a4e;
+  --txt:#e8ecf4;--mut:#8b94a8;--dim:#5d6578;
+  --acc:#7c5cff;--acc2:#22d3ee;--accsoft:rgba(124,92,255,.16);--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;
+  --oled:#000;--oledt:#f4f6fb;--shadow:0 10px 30px rgba(0,0,0,.35);
+  --cap1:#2a3042;--cap2:#161a25;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#eef1f7;--bg2:#e6eaf3;--panel:#ffffff;--panel2:#f4f6fb;--line:#dde2ee;--line2:#c9d0e0;
+  --txt:#161a26;--mut:#5b647a;--dim:#8a92a6;
+  --acc:#6a45f5;--acc2:#0891b2;--accsoft:rgba(106,69,245,.12);--ok:#059669;--bad:#e11d48;--warn:#b45309;
+  --shadow:0 10px 30px rgba(30,40,80,.12);--cap1:#eef1f8;--cap2:#d5dbea;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(1200px 500px at 15% -10%,var(--accsoft),transparent 60%),var(--bg);color:var(--txt);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:96px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+/* header */
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;box-shadow:0 4px 16px var(--accsoft)}
+.logo i{width:12px;height:12px;border-radius:50%;border:3px solid #fff;display:block}
+.brand h1{font-size:17px;letter-spacing:.2px;line-height:1.1}
+.brand small{color:var(--mut);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+.btn{border:1px solid var(--line2);background:var(--panel);padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s;font-weight:500}
+.btn:hover:not(:disabled){border-color:var(--acc);background:var(--panel2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--acc),#5b8cff);border-color:transparent;color:#fff;box-shadow:0 6px 18px var(--accsoft)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(135deg,var(--acc),#5b8cff)}
+.btn.icon{padding:8px 10px;line-height:1}
+.btn.sm{padding:5px 10px;font-size:13px}
+#msg{color:var(--mut);font-size:13px;min-height:20px;padding-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
+.chip.ok{color:var(--ok);border-color:rgba(52,211,153,.4)}.chip.bad{color:var(--bad);border-color:rgba(251,113,133,.4)}
+/* nav */
+nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:6px 0 18px;width:max-content;max-width:100%;overflow:auto}
+nav.tabs button{border:0;background:none;padding:8px 18px;border-radius:10px;cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}
+nav.tabs button.sel{background:var(--accsoft);color:var(--txt);box-shadow:inset 0 0 0 1px var(--acc)}
+.view{display:none}.view.sel{display:block}
+/* bank selector */
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--mut);font-weight:600;position:relative}
+.seg button.sel{background:var(--panel2);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line2)}
+.seg button.off{opacity:.45}
+.seg button.dot::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .hint{color:var(--mut);font-size:13px}
+/* layout */
+.studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.studio{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{color:var(--mut);font-weight:400}
+/* pedal */
+.pedal{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:16px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04)}
+.tile{border:1px solid var(--line);background:var(--bg2);border-radius:16px;padding:8px 8px 12px;cursor:pointer;text-align:center;position:relative;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tile:hover{border-color:var(--line2);transform:translateY(-1px)}
+.tile.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+.tile.dirty::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--warn);z-index:2}
+.tile .oled{width:100%}
+.cap{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cap1),var(--cap2));border:1px solid var(--line2);display:grid;place-items:center;font-weight:700;color:var(--mut);box-shadow:0 4px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);font-size:15px}
+.tile.sel .cap{color:var(--txt);border-color:var(--acc)}
+.tile .pin{font-size:11px;color:var(--dim)}
+/* oled preview */
+.oled{container-type:inline-size;aspect-ratio:4/1;background:var(--oled);color:var(--oledt);border-radius:6px;border:1px solid #000;position:relative;overflow:hidden;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.oled.inv{background:var(--oledt);color:#000}
+.oled .oname{position:absolute;left:0;right:0;top:25%;height:50%;display:flex;align-items:center;justify-content:center;font-size:15cqw;font-weight:700;line-height:1;white-space:pre;letter-spacing:0}
+.oled .oinfo{position:absolute;left:3%;right:3%;bottom:2%;display:flex;justify-content:space-between;font-size:7cqw;line-height:1;opacity:.85}
+.oled.big{border-radius:10px;border-width:2px}
+/* inspector */
+.insp .pv{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pvtools{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>span,.lbl{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+input[type=text],input[type=number],select{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;width:100%;min-height:40px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+select:disabled,input:disabled{opacity:.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode{border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;transition:.15s}
+.mode b{display:block;font-size:14px}
+.mode small{color:var(--mut);font-size:12px;line-height:1.3;display:block;margin-top:2px}
+.mode:hover{border-color:var(--acc)}
+.mode.sel{border-color:var(--acc);background:var(--accsoft);box-shadow:inset 0 0 0 1px var(--acc)}
+.mode:disabled{cursor:default;opacity:.8;grid-column:1/-1}
+.flow{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.flow div{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.flow div em{font-style:normal;color:var(--acc2);font-weight:700;min-width:84px}
+.flow div code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--txt)}
+.note{color:var(--mut);font-size:13px;margin-top:6px}
+.err{color:var(--bad);font-size:13px;min-height:0;margin-top:8px}
+/* umum & expression */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.toggle:last-of-type{border:0}
+.toggle small{display:block;color:var(--mut);font-size:12px}
+.sw{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:.2s;border:0;min-height:0;padding:0;box-shadow:none!important}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--acc)}.sw:checked::after{left:21px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:28px;padding:0;background:none;border:0}
+.combo{display:flex;align-items:center;gap:8px}.combo span{color:var(--mut)}
+.meter{position:relative;height:16px;border-radius:99px;background:var(--bg2);border:1px solid var(--line2);overflow:visible;margin:14px 0 8px}
+.meter .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.meter .mk{position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:var(--warn);transform:translateX(-1px)}
+.meter .mk::after{content:attr(data-l);position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--warn);margin-top:2px}
+/* save bar */
+.savebar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:10}
+.savebar .wrap{display:flex;align-items:center;gap:10px;padding:0}
+#dirty{margin-right:auto;color:var(--mut);font-size:13px}
+#dirty b{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo"><i></i></div><div><h1>SPM MIDCON</h1><small>Editor controller · firmware sync-6</small></div></div>
+    <span class="pill" id="pill"><i></i><span id="pilltxt">Belum terhubung</span></span>
+    <button class="btn primary" id="connect">Hubungkan</button>
+    <button class="btn" id="usb" title="Untuk Android (WebUSB)">USB Android</button>
+    <button class="btn icon" id="theme" title="Ganti tema" aria-label="Ganti tema">Tema</button>
+  </header>
+  <div id="msg"></div>
+  <div class="chips" id="chips"></div>
+
+  <nav class="tabs" id="nav">
+    <button data-v="v1" class="sel">Tombol</button><button data-v="v2">Umum</button><button data-v="v3">Expression</button>
+  </nav>
+
+  <!-- TOMBOL -->
+  <div class="view sel" id="v1">
+    <div class="bar"><div class="seg" id="tabs"></div><span class="hint">Susunan sama dengan pedal: baris atas 4 · 5 · 6, baris bawah 1 · 2 · 3.</span></div>
+    <div class="studio">
+      <div class="pedal" id="pedal"></div>
+      <section class="card insp" id="insp">
+        <h2>Tombol <span id="inum"></span> <small id="ipin"></small></h2>
+        <div class="pv">
+          <div class="oled big" id="bigO"><div class="oname"></div><div class="oinfo"><span></span><span></span></div></div>
+          <div class="pvtools"><span>Pratinjau OLED</span><div class="seg"><button id="pvoff" class="sel">OFF</button><button id="pvon">ON</button></div></div>
+        </div>
+        <label class="field"><span>Teks display (maks 10)</span><input type="text" id="fname" maxlength="10" autocomplete="off"></label>
+        <label class="field"><span>Fungsi</span><select id="ffn"><optgroup label="Preset"></optgroup><optgroup label="Custom"></optgroup></select></label>
+        <label class="field" id="numf"><span id="numl">Nomor CC (0-127)</span><input type="number" id="fnum" min="0" max="127" inputmode="numeric"></label>
+        <div class="field"><span class="lbl">Status indicator</span><div class="modes" id="modes"></div></div>
+        <div class="row2" id="vals">
+          <label class="field"><span id="val1l">Value A</span><input type="number" id="fva" min="0" max="127" inputmode="numeric"></label>
+          <label class="field" id="vbf"><span id="val2l">Value B</span><input type="number" id="fvb" min="0" max="127" inputmode="numeric"></label>
+        </div>
+        <div class="field" style="margin-bottom:0"><span class="lbl">Yang dikirim</span><div class="flow" id="flow"></div></div>
+        <p class="note" id="hint"></p>
+        <p class="err" id="terr"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- UMUM -->
+  <div class="view" id="v2">
+    <div class="grid2">
+      <section class="card"><h2>Dasar</h2>
+        <label class="field"><span>Channel MIDI</span><select id="ch"></select></label>
+        <label class="field"><span>Jumlah bank aktif</span><select id="banks"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="field"><span>Kecerahan OLED <b id="brv" style="color:var(--txt)"></b></span><input type="range" id="bright" min="0" max="255"></label>
+        <label class="toggle"><div>Sync dengan Pocket Master<small>LED/OLED FX dan scene mengikuti status pedal</small></div><input type="checkbox" class="sw" id="sync"></label>
+      </section>
+      <section class="card"><h2>Pindah bank (kombinasi tombol)</h2>
+        <div class="field"><span class="lbl">Bank −</span><div class="combo"><select id="d0"></select><span>+</span><select id="d1"></select></div></div>
+        <div class="field"><span class="lbl">Bank +</span><div class="combo"><select id="u0"></select><span>+</span><select id="u1"></select></div></div>
+        <p class="note">Tekan dua tombol bersamaan. Tombol yang ikut kombinasi bereaksi sekitar 50 ms lebih lambat. Dengan 1 bank, kombinasi mati.</p>
+        <p class="err" id="gerr"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- EXPRESSION -->
+  <div class="view" id="v3">
+    <div class="grid2">
+      <section class="card"><h2>Expression (jack TRS di A0)</h2>
+        <label class="toggle"><div>Aktifkan expression<small>Kirim CC dari posisi pedal</small></div><input type="checkbox" class="sw" id="exen"></label>
+        <div class="row2" style="margin-top:12px">
+          <label class="field"><span>Nomor CC</span><input type="number" id="excc" min="0" max="127" inputmode="numeric"></label>
+          <label class="toggle" style="border:0"><div>Balik arah</div><input type="checkbox" class="sw" id="exrev"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span>Output min</span><input type="number" id="exlo" min="0" max="127" inputmode="numeric"></label>
+          <label class="field"><span>Output maks</span><input type="number" id="exhi" min="0" max="127" inputmode="numeric"></label>
+        </div>
+        <p class="err" id="eerr"></p>
+      </section>
+      <section class="card"><h2>Kalibrasi ADC</h2>
+        <div class="row2">
+          <label class="field"><span>ADC min (0-1023)</span><input type="number" id="examin" min="0" max="1023" inputmode="numeric"></label>
+          <label class="field"><span>ADC maks (0-1023)</span><input type="number" id="examax" min="0" max="1023" inputmode="numeric"></label>
+        </div>
+        <div class="meter"><div class="fill" id="mfill"></div><div class="mk" id="mmin" data-l="min"></div><div class="mk" id="mmax" data-l="maks"></div></div>
+        <p class="note" id="livetxt" style="margin-top:22px">Hubungkan controller untuk melihat posisi pedal.</p>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" id="gmin">Ambil posisi sekarang → min</button><button class="btn sm" id="gmax">Ambil posisi sekarang → maks</button></div>
+      </section>
+    </div>
+  </div>
 </div>
-<div class="bar"><button id="save" class="main" disabled>Simpan ke controller</button><button id="reload" disabled>Baca ulang</button></div>
-</main>
+
+<div class="savebar"><div class="wrap">
+  <span id="dirty"></span>
+  <button class="btn" id="reload">Baca ulang</button>
+  <button class="btn primary" id="save">Simpan ke controller</button>
+</div></div>
 <script>
-// [nama, nomor default]; indeks = kode fungsi di firmware
+// kode fungsi = indeks di firmware
 const FN=[["FX1",44],["FX2",49],["Drive",45],["Delay",50],["EQ",48],["Tuner",58],["Scene 1",82],["Scene 2",83],["Custom CC",20],["Program Change (PC)",0]];
+const SHORT=["FX1","FX2","DRIVE","DELAY","EQ","TUNER","SC1","SC2"];
+const PINS=[2,3,4,5,6,7];
+const ORDER=[3,4,5,0,1,2];            // baris atas 4-5-6, baris bawah 1-2-3 (seperti pedal)
 const $=id=>document.getElementById(id);
-let port,lines=[],waiter=null,busy=false,saved=null;
-let cfg=[0,1,6,2,4,7].map(f=>({fn:f,num:FN[f][1],led:0}));
-let ch=1,sync=1;
+const mk=(fn,num,ind=0)=>({fn,num,ind,va:127,vb:0,name:''});
+const DEF=[
+  [mk(0,44),mk(1,49),mk(6,82),mk(2,45),mk(4,48),mk(7,83)],
+  [mk(3,50),mk(5,58),mk(8,20),mk(8,21),mk(8,22),mk(8,23)],
+  [0,1,2,3,4,5].map(n=>mk(9,n,2)),
+  [6,7,8,9,10,11].map(n=>mk(9,n,2))];
+let banks=structuredClone(DEF),cur=0,sel=0,pvOn=false;
+let gl={ch:1,sync:1,banks:2,down:[4,5],up:[5,6],bright:143};
+let ex={en:0,cc:11,lo:0,hi:127,rev:0,amin:0,amax:1023};
+let hw=0,saved=null,live=null;
+let port=null,lines=[],waiter=null,busy=false,chain=Promise.resolve();
 
-for(let i=1;i<=16;i++)$('ch').add(new Option(i,i));
-cfg.forEach((_,i)=>{
-  const d=document.createElement('section');d.className='card';
-  d.innerHTML=`<h2>Tombol ${i+1} (D${i+2}) <b></b></h2>
-  <label>Fungsi<select class="fn"><optgroup label="Preset"></optgroup><optgroup label="Custom"></optgroup></select></label>
-  <label><span class="numlbl"></span><input class="num" type="number" min="0" max="127"></label>
-  <label>LED state<select class="led"><option value="0">Toggle</option><option value="1">Momentary</option></select></label>
-  <p class="hint"></p>`;
-  const sel=d.querySelector('.fn');
-  FN.forEach((f,k)=>sel.children[k<8?0:1].append(new Option(k==8?'Custom CC':f[0],k)));
-  sel.onchange=()=>{cfg[i]={fn:+sel.value,num:FN[sel.value][1],led:0};render()};
-  d.querySelector('.num').oninput=e=>{cfg[i].num=e.target.value===''?NaN:+e.target.value;mark()};
-  d.querySelector('.led').onchange=e=>{cfg[i].led=+e.target.value;render()};
-  $('grid').append(d);
-});
+// mode status indicator. CC: 3 momentary, 1 press&release, 0 toggle, 2 preset select
+const MODES_CC=[
+  {v:3,t:'Momentary',d:'1 value saat ditekan',vals:1,l1:'Value saat ditekan'},
+  {v:1,t:'Press & Release',d:'Value saat ditekan dan saat dilepas',vals:2,l1:'Value saat ditekan',l2:'Value saat dilepas'},
+  {v:0,t:'Toggle',d:'Value bergantian tiap tekan',vals:2,l1:'Value tekan ke-1 (ON)',l2:'Value tekan ke-2 (OFF)'},
+  {v:2,t:'Preset select',d:'Hanya satu tombol ON per bank',vals:1,l1:'Value saat dipilih'}];
+const MODES_PC=[
+  {v:0,t:'Toggle',d:'OLED bergantian invert',vals:0},
+  {v:1,t:'Momentary',d:'Invert selama ditahan',vals:0},
+  {v:2,t:'Preset select',d:'Hanya satu tombol ON per bank',vals:0}];
+const modeOf=c=>c.fn==8?MODES_CC.find(m=>m.v==c.ind):c.fn==9?MODES_PC.find(m=>m.v==c.ind):null;
 
+const labelOf=c=>c.name||(c.fn<8?SHORT[c.fn]:(c.fn==8?'CC':'PC')+c.num);
+const tagOf=c=>c.fn<=4?'SYNC':c.fn==5?'LOCAL':c.fn<8?'SCENE':(c.fn==8?'CC':'PC')+c.num;
+function flow(c){
+  const cc='CC '+c.num;
+  if(c.fn==8){
+    if(c.ind==3)return[['Tekan',`<code>${cc} = ${c.va}</code>`],['Lepas','<code>tidak mengirim apa-apa</code>']];
+    if(c.ind==1)return[['Tekan',`<code>${cc} = ${c.va}</code>`],['Lepas',`<code>${cc} = ${c.vb}</code>`]];
+    if(c.ind==0)return[['Tekan ke-1, 3, 5…',`<code>${cc} = ${c.va}</code>`],['Tekan ke-2, 4, 6…',`<code>${cc} = ${c.vb}</code>`]];
+    return[['Tekan',`<code>${cc} = ${c.va}</code>`]];
+  }
+  if(c.fn==9)return[['Tekan',`<code>PC ${c.num}</code>`]];
+  if(c.fn>=6)return[['Tekan',`<code>CC ${c.num} = 127</code> (Scene), tekan lagi = BASE`]];
+  if(c.fn==5)return[['Tekan',`<code>CC ${c.num} = 127 / 0</code> bergantian`]];
+  return[['Tekan',`<code>CC ${c.num} = 127 / 0</code> bergantian`]];
+}
 function hint(c){
-  if(c.fn==8)return c.led?'Tekan kirim 127, lepas kirim 0. LED nyala selama ditahan.':'Tiap tekan bergantian 127 / 0. LED mengikuti.';
-  if(c.fn==9)return c.led?'Kirim PC saat ditekan. LED nyala selama ditahan.':'Kirim PC tiap tekan. LED bergantian nyala / mati.';
-  if(c.fn>=6)return 'Tekan lagi untuk kembali ke BASE. LED ikut scene di pedal.';
-  if(c.fn==5)return 'Toggle. LED lokal, tidak disync dari pedal.';
-  return 'Toggle. LED ikut status di pedal.';
+  if(c.fn==8)return['OLED invert saat ON (setelah value ke-1), normal setelah value ke-2.','OLED invert selama tombol ditahan.','OLED invert saat dipilih. Tombol preset select lain di bank ini jadi normal.','OLED invert selama tombol ditahan.'][c.ind];
+  if(c.fn==9)return['OLED bergantian invert tiap tekan.','OLED invert selama ditahan.','OLED invert saat dipilih; yang lain di bank ini normal.'][c.ind];
+  if(c.fn>=6)return'OLED invert mengikuti scene di pedal.';
+  if(c.fn==5)return'Status lokal, tidak disync dari pedal.';
+  return'OLED invert mengikuti status efek di pedal (sync).';
+}
+const inr=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m;
+const btnErr=c=>!inr(c.num,127)?'Nomor harus 0-127.':c.fn==8&&(!inr(c.va,127)||(modeOf(c).vals>1&&!inr(c.vb,127)))?'Value harus 0-127.':'';
+const cur_=()=>banks[cur][sel];
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+// ---------- bangun UI ----------
+for(let i=1;i<=16;i++)$('ch').add(new Option(i,i));
+for(const id of['d0','d1','u0','u1'])for(let i=1;i<=6;i++)$(id).add(new Option(i,i));
+for(let b=0;b<4;b++){const t=document.createElement('button');t.onclick=()=>pickBank(b);$('tabs').append(t)}
+const tiles=[];
+for(const i of ORDER){
+  const t=document.createElement('div');t.className='tile';t.tabIndex=0;t.setAttribute('role','button');
+  t.innerHTML=`<div class="oled"><div class="oname"></div><div class="oinfo"><span></span><span></span></div></div><div class="cap">${i+1}</div><div class="pin">D${PINS[i]}</div>`;
+  t.onclick=()=>{sel=i;render()};
+  t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=i;render()}};
+  $('pedal').append(t);tiles[i]=t;
+}
+FN.forEach((f,k)=>$('ffn').children[k<8?0:1].append(new Option(f[0],k)));
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('sel',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('sel',v.id===b.dataset.v));
+});
+$('pvoff').onclick=()=>{pvOn=false;render()};$('pvon').onclick=()=>{pvOn=true;render()};
+$('fname').oninput=e=>{const v=e.target.value.replace(/[^\x20-\x7E]|,/g,'').slice(0,10);if(v!==e.target.value)e.target.value=v;cur_().name=v;render()};
+$('ffn').onchange=e=>{const o=cur_();const was=o.fn;o.fn=+e.target.value;o.num=FN[o.fn][1];
+  if(o.fn<8){o.ind=0;o.va=127;o.vb=0}else if(was<8){o.ind=0;o.va=127;o.vb=0}else if(o.fn==9&&o.ind==3)o.ind=0;render()};
+$('fnum').oninput=e=>{cur_().num=e.target.value===''?NaN:+e.target.value;render()};
+$('fva').oninput=e=>{cur_().va=e.target.value===''?NaN:+e.target.value;render()};
+$('fvb').oninput=e=>{cur_().vb=e.target.value===''?NaN:+e.target.value;render()};
+
+function setVal(el,v){if(el!==document.activeElement&&el.value!==String(v))el.value=v}
+function drawOled(el,c,inv,b){
+  el.classList.toggle('inv',!!inv);
+  el.querySelector('.oname').textContent=labelOf(c);
+  const s=el.querySelectorAll('.oinfo span');s[0].textContent='B'+(b+1);s[1].textContent=tagOf(c);
 }
 function render(){
-  [...$('grid').children].forEach((d,i)=>{
-    const c=cfg[i];
-    d.querySelector('b').textContent=c.fn<8?FN[c.fn][0]:c.fn==8?'CC':'PC';
-    d.querySelector('.fn').value=c.fn;
-    d.querySelector('.num').value=c.num;
-    d.querySelector('.numlbl').textContent=c.fn==9?'Nomor program (0-127)':'Nomor CC (0-127)';
-    const led=d.querySelector('.led');led.value=c.led;led.disabled=c.fn<8;
-    d.querySelector('.hint').textContent=hint(c);
+  [...$('tabs').children].forEach((t,b)=>{
+    t.textContent='Bank '+(b+1);
+    t.className=(b==cur?'sel ':'')+(b>=gl.banks?'off ':'')+(saved&&!same(banks[b],saved.banks[b])?'dot':'');
+    t.title=b>=gl.banks?'Bank ini belum aktif (atur jumlah bank di tab Umum)':'';
   });
-  $('ch').value=ch;$('sync').checked=!!sync;mark();
+  tiles.forEach((t,i)=>{
+    const c=banks[cur][i];drawOled(t.querySelector('.oled'),c,false,cur);
+    t.classList.toggle('sel',i==sel);t.classList.toggle('dirty',!!saved&&!same(c,saved.banks[cur][i]));
+  });
+  const c=cur_();
+  $('inum').textContent=sel+1;$('ipin').textContent='· pin D'+PINS[sel]+' · bank '+(cur+1);
+  drawOled($('bigO'),c,pvOn,cur);$('pvoff').classList.toggle('sel',!pvOn);$('pvon').classList.toggle('sel',pvOn);
+  const nm=$('fname');setVal(nm,c.name);nm.placeholder=labelOf({...c,name:''});
+  $('ffn').value=c.fn;
+  
+  $('numl').textContent=c.fn==9?'Nomor program (0-127)':'Nomor CC (0-127)';
+  setVal($('fnum'),c.num);
+  // mode
+  const ml=c.fn==8?MODES_CC:c.fn==9?MODES_PC:null,box=$('modes');
+  const key=ml?(c.fn+'|'+c.ind):'sync';
+  if(!ml){box.innerHTML='<button class="mode sel" disabled><b>Ikut status pedal</b><small>OLED mengikuti state efek/scene di Pocket Master</small></button>';box.dataset.k='sync'}
+  else{box.innerHTML='';ml.forEach(m=>{const b=document.createElement('button');b.className='mode'+(m.v==c.ind?' sel':'');
+    b.innerHTML=`<b>${m.t}</b><small>${m.d}</small>`;b.onclick=()=>{cur_().ind=m.v;render()};box.append(b)})}
+  const m=modeOf(c);
+  $('vals').style.display=m&&m.vals>0?'':'none';
+  if(m&&m.vals>0){$('val1l').textContent=m.l1;$('vbf').style.display=m.vals>1?'':'none';if(m.vals>1)$('val2l').textContent=m.l2;
+    setVal($('fva'),c.va);setVal($('fvb'),c.vb)}
+  $('flow').innerHTML=flow(c).map(r=>`<div><em>${r[0]}</em><span>${r[1]}</span></div>`).join('');
+  $('hint').textContent=hint(c);$('terr').textContent=btnErr(c);
+  // umum + expression
+  $('ch').value=gl.ch;$('banks').value=gl.banks;$('bright').value=gl.bright;$('brv').textContent=Math.round(gl.bright/2.55)+'%';
+  $('d0').value=gl.down[0];$('d1').value=gl.down[1];$('u0').value=gl.up[0];$('u1').value=gl.up[1];$('sync').checked=!!gl.sync;
+  $('exen').checked=!!ex.en;$('exrev').checked=!!ex.rev;
+  setVal($('excc'),ex.cc);setVal($('exlo'),ex.lo);setVal($('exhi'),ex.hi);setVal($('examin'),ex.amin);setVal($('examax'),ex.amax);
+  $('mmin').style.left=Math.min(100,ex.amin/10.23)+'%';$('mmax').style.left=Math.min(100,ex.amax/10.23)+'%';
+  const g=!gl.down.concat(gl.up).every(Number.isInteger)?'':gl.down[0]==gl.down[1]||gl.up[0]==gl.up[1]?'Dua tombol dalam satu kombinasi harus berbeda.':'';
+  $('gerr').textContent=g;
+  const e=!inr(ex.cc,127)||!inr(ex.lo,127)||!inr(ex.hi,127)||!inr(ex.amin,1023)||!inr(ex.amax,1023)?'Ada angka expression di luar rentang.':ex.amin==ex.amax?'ADC minimum dan maksimum tidak boleh sama.':'';
+  $('eerr').textContent=e;
+  drawLive();mark();
 }
-const valid=c=>Number.isInteger(c.num)&&c.num>=0&&c.num<=127;
+const valid=()=>banks.every(b=>b.every(c=>!btnErr(c)))&&!$('gerr').textContent&&!$('eerr').textContent;
+const snap=()=>JSON.stringify({banks,gl,ex});
+function dirtyCount(){
+  if(!saved)return 0;let n=0;
+  for(let b=0;b<4;b++)for(let i=0;i<6;i++)if(!same(banks[b][i],saved.banks[b][i]))n++;
+  if(!same(gl,saved.gl))n++;if(!same(ex,saved.ex))n++;return n;
+}
 function mark(){
-  [...$('grid').children].forEach((d,i)=>d.classList.toggle('dirty',!!saved&&JSON.stringify(cfg[i])!==JSON.stringify(saved[i])));
-  $('save').disabled=!port||busy||!saved||!cfg.every(valid);
+  const n=dirtyCount();
+  $('dirty').innerHTML=!saved?'':n?`<b>${n}</b> perubahan belum disimpan`:'Semua tersimpan';
+  $('save').disabled=!port||busy||!saved||!valid()||n==0;
   $('reload').disabled=!port||busy;
+  $('pill').classList.toggle('on',!!port);
+  $('pilltxt').textContent=port?(saved?'Terhubung':'Menghubungkan…'):'Belum terhubung';
 }
-const say=t=>$('status').textContent=t;
-$('ch').onchange=e=>ch=+e.target.value;
-$('sync').onchange=e=>sync=e.target.checked?1:0;
+const say=t=>$('msg').textContent=t;
+function chips(){
+  const n=[0,1,2,3,4,5].filter(i=>hw>>i&1).length,miss=[0,1,2,3,4,5].filter(i=>!(hw>>i&1)).map(i=>i+1);
+  $('chips').innerHTML=!port?'':`<span class="chip ${n==6?'ok':'bad'}">OLED terdeteksi ${n}/6${miss.length&&n?' (tidak ada: tombol '+miss.join(', ')+')':''}</span>`+(n==0?'<span class="chip bad">Cek wiring PCA9548A dan alamat I2C</span>':'');
+}
+// pengaturan umum
+$('ch').onchange=e=>{gl.ch=+e.target.value;render()};
+$('banks').onchange=e=>{gl.banks=+e.target.value;render()};
+$('bright').oninput=e=>{gl.bright=+e.target.value;render()};
+$('sync').onchange=e=>{gl.sync=e.target.checked?1:0;render()};
+for(const[id,arr,k]of[['d0','down',0],['d1','down',1],['u0','up',0],['u1','up',1]])$(id).onchange=e=>{gl[arr][k]=+e.target.value;render()};
+// expression
+const num=(id,k)=>$(id).oninput=e=>{ex[k]=e.target.value===''?NaN:+e.target.value;render()};
+num('excc','cc');num('exlo','lo');num('exhi','hi');num('examin','amin');num('examax','amax');
+$('exen').onchange=e=>{ex.en=e.target.checked?1:0;render()};$('exrev').onchange=e=>{ex.rev=e.target.checked?1:0;render()};
+$('gmin').onclick=()=>{if(live){ex.amin=live.raw;render()}};$('gmax').onclick=()=>{if(live){ex.amax=live.raw;render()}};
+// sama dengan expMap di firmware
+function expMap(r){
+  const lo=ex.amin,hi=ex.amax;let t=0;
+  if(hi>lo)t=Math.trunc((Math.min(Math.max(r,lo),hi)-lo)*127/(hi-lo));
+  else if(lo>hi)t=Math.trunc((lo-Math.min(Math.max(r,hi),lo))*127/(lo-hi));
+  if(ex.rev)t=127-t;
+  return Math.min(127,Math.max(0,ex.lo+Math.trunc((ex.hi-ex.lo)*t/127)));
+}
+function drawLive(){
+  if(!live){$('mfill').style.width='0';return}
+  $('mfill').style.width=Math.min(100,live.raw/10.23)+'%';
+  $('livetxt').textContent=`Posisi pedal: ${live.raw} (0-1023)`+(Number.isNaN(ex.amin+ex.amax)?'':`  →  CC ${expMap(live.raw)}`)+(ex.en?'':'  (expression belum diaktifkan)');
+}
+function pickBank(b){
+  cur=b;render();
+  if(port&&!busy)ask('BANK,'+(b+1),l=>l==='OK'||l==='ERR').catch(()=>{});   // tampilkan di OLED controller
+}
+// tema
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('spmTheme',t)}catch(e){}}
+(function(){let t=null;try{t=localStorage.getItem('spmTheme')}catch(e){}
+  if(!t)t=matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})();
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 
-// Transport: { read() -> Uint8Array | null, write(bytes) }
+// ---------- koneksi ----------
+// ---------- koneksi ----------
 async function readLoop(t){
   const dec=new TextDecoder();let buf='';
   try{for(;;){const v=await t.read();if(!v)break;
     buf+=dec.decode(v,{stream:true});const parts=buf.split('\n');buf=parts.pop();
-    for(const l of parts){lines.push(l.trim());waiter&&waiter()}}
+    for(const raw of parts){const l=raw.trim();
+      if(l.startsWith('XV,')){const p=l.split(',');live={raw:+p[1],out:+p[2]};drawLive();continue}
+      lines.push(l);waiter&&waiter()}}
   }catch(e){}
   if(port!==t)return;
-  port=null;saved=null;say('Koneksi terputus. Cabut, colok lagi, lalu muat ulang halaman.');mark();
+  port=null;saved=null;live=null;chips();$("connect").disabled=$("usb").disabled=false;say('Koneksi terputus. Cabut, colok lagi, lalu muat ulang halaman.');render();
 }
-
 async function openSerial(){
   if(!navigator.serial)throw new Error('Web Serial tidak tersedia. Di Android pakai Hubungkan USB.');
   const p=await navigator.serial.requestPort();
@@ -99,7 +426,6 @@ async function openSerial(){
   const r=p.readable.getReader(),w=p.writable.getWriter();
   return{read:async()=>{const{value,done}=await r.read();return done?null:value},write:b=>w.write(b)};
 }
-
 // WebUSB: driver kecil untuk CH340 (clone) dan CDC-ACM (Uno asli), 115200 8N1
 async function openUsb(){
   if(!navigator.usb)throw new Error('WebUSB tidak tersedia. Buka lewat alamat https di Chrome.');
@@ -117,17 +443,11 @@ async function openUsb(){
   const inEp=ep('in'),outEp=ep('out');
   if(ch340){
     const out=(request,value,index)=>d.controlTransferOut({requestType:'vendor',recipient:'device',request,value,index});
-    await out(0xA1,0,0);           // init
-    await out(0x9A,0x1312,0xCC83); // 115200
-    await out(0x9A,0x2518,0x00C3); // 8N1, RX+TX aktif
-    await out(0xA4,0xFF,0);        // DTR/RTS lepas
-    await out(0xA4,0x9F,0);        // DTR/RTS aktif (Arduino reset)
+    await out(0xA1,0,0);await out(0x9A,0x1312,0xCC83);await out(0x9A,0x2518,0x00C3);await out(0xA4,0xFF,0);await out(0xA4,0x9F,0);
   }else{
     const index=ctl?ctl.interfaceNumber:0;
     const out=(request,value,body)=>d.controlTransferOut({requestType:'class',recipient:'interface',request,value,index},body);
-    await out(0x20,0,new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8])); // line coding
-    await out(0x22,0);
-    await out(0x22,3); // DTR/RTS
+    await out(0x20,0,new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]));await out(0x22,0);await out(0x22,3);
   }
   return{
     read:async()=>{const r=await d.transferIn(inEp.endpointNumber,inEp.packetSize);
@@ -136,29 +456,31 @@ async function openUsb(){
     write:b=>d.transferOut(outEp.endpointNumber,b)
   };
 }
-
-// Kirim perintah, kumpulkan baris sampai kondisi selesai. Baris debug diabaikan.
-function ask(cmd,isEnd,ms=1500){
+// Perintah dikirim satu per satu, kumpulkan balasan sampai baris penutup
+function rawAsk(cmd,isEnd,ms){
   return new Promise((ok,no)=>{
     lines=[];const got=[];
-    const t=setTimeout(()=>{waiter=null;no(new Error('Tidak ada balasan untuk '+cmd))},ms);
+    const t=setTimeout(()=>{waiter=null;no(new Error('Tidak ada balasan untuk '+cmd.split(',')[0]))},ms);
     waiter=()=>{while(lines.length){const l=lines.shift();got.push(l);
       if(isEnd(l)){clearTimeout(t);waiter=null;ok(got);return}}};
     port.write(new TextEncoder().encode(cmd+'\n')).catch(no);
   });
 }
+function ask(cmd,isEnd,ms=1500){const p=chain.then(()=>rawAsk(cmd,isEnd,ms));chain=p.catch(()=>{});return p}
 async function command(cmd){
   const r=await ask(cmd,l=>l==='OK'||l==='ERR');
-  if(r.at(-1)!=='OK')throw new Error('Controller menolak '+cmd);
+  if(r.at(-1)!=='OK')throw new Error('Controller menolak '+cmd.split(',')[0]+'. Cek isian.');
 }
 async function load(){
-  const r=await ask('GETX',l=>l==='END');let n=0;
+  const r=await ask('GETALL',l=>l==='END',4000);let n=0;
+  const nb=structuredClone(DEF);
   for(const l of r){const p=l.split(',');
-    if(p[0]==='BTN'){cfg[p[1]-1]={fn:+p[2],num:+p[3],led:+p[4]};n++}
-    if(p[0]==='CH')ch=+p[1];
-    if(p[0]==='SYNC')sync=+p[1];}
-  if(n!==6)throw new Error('Data tidak lengkap, coba Baca ulang');
-  saved=structuredClone(cfg);render();
+    if(p[0]==='GL'){gl={ch:+p[1],sync:+p[2],banks:+p[3],down:[+p[4],+p[5]],up:[+p[6],+p[7]],bright:+p[8]}}
+    if(p[0]==='EX'){ex={en:+p[1],cc:+p[2],lo:+p[3],hi:+p[4],rev:+p[5],amin:+p[6],amax:+p[7]}}
+    if(p[0]==='HW')hw=+p[1];
+    if(p[0]==='BTN'){nb[p[1]-1][p[2]-1]={fn:+p[3],num:+p[4],ind:+p[5],va:+p[6],vb:+p[7],name:p.slice(8).join(',')};n++}}
+  if(n!==24)throw new Error('Data tidak lengkap, coba Baca ulang');
+  banks=nb;saved=JSON.parse(snap());chips();render();
 }
 async function run(fn){
   busy=true;mark();
@@ -167,22 +489,33 @@ async function run(fn){
 }
 const connect=open=>run(async()=>{
   const t=await open();
-  port=t;readLoop(t);$('connect').disabled=$('usb').disabled=true;
+  port=t;readLoop(t);$('connect').disabled=$('usb').disabled=true;mark();
   say('Menunggu Arduino selesai boot...');
-  await new Promise(r=>setTimeout(r,2500)); // Uno reset saat port dibuka
+  await new Promise(r=>setTimeout(r,2500));   // Uno reset saat port dibuka
   await command('DBG,0').catch(()=>command('DBG,0'));
   const v=await ask('VER',l=>l.startsWith('VER,'));
-  if(v.at(-1)!=='VER,sync-4')throw new Error('Firmware '+v.at(-1).slice(4)+' terdeteksi. Upload sync-4 dulu.');
+  if(v.at(-1)!=='VER,sync-6')throw new Error('Firmware '+v.at(-1).slice(4)+' terdeteksi. Upload sync-6 dulu.');
   await load();say('Terhubung. Konfigurasi terbaca.');
+  port.write(new TextEncoder().encode('EXPLIVE\n'));
 });
 $('connect').onclick=()=>connect(openSerial);
 $('usb').onclick=()=>connect(openUsb);
 $('reload').onclick=()=>run(async()=>{await load();say('Konfigurasi dibaca ulang.')});
 $('save').onclick=()=>run(async()=>{
   say('Menyimpan...');
-  for(const[i,c]of cfg.entries())await command(`SETB,${i+1},${c.fn},${c.num},${c.led}`);
-  await command('SETCH,'+ch);await command('SETSYNC,'+sync);
-  await load();say('Tersimpan di controller.');
+  const s=saved;
+  if(!same(gl,s.gl))
+    await command(`SETGL,${gl.ch},${gl.sync},${gl.banks},${gl.down[0]},${gl.down[1]},${gl.up[0]},${gl.up[1]},${gl.bright}`);
+  if(!same(ex,s.ex))
+    await command(`SETEXP,${ex.en},${ex.cc},${ex.lo},${ex.hi},${ex.rev},${ex.amin},${ex.amax}`);
+  for(let b=0;b<4;b++)for(let i=0;i<6;i++){const c=banks[b][i];
+    if(!same(c,s.banks[b][i]))
+      await command(`SETBTN,${b+1},${i+1},${c.fn},${c.num},${c.fn>=8?c.ind:0},${c.fn>=8?c.va:127},${c.fn>=8?c.vb:0},${c.name}`)}
+  await load();
+  await command('BANK,'+(cur+1)).catch(()=>{});
+  say('Tersimpan di controller.');
 });
+// jaga aliran data expression tetap hidup selama halaman terlihat
+setInterval(()=>{if(port&&!busy&&document.visibilityState==='visible')port.write(new TextEncoder().encode('EXPLIVE\n')).catch(()=>{})},1000);
 render();
 </script></body></html>
