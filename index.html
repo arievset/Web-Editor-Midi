@@ -66,12 +66,11 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 
 #msg:not(.msg-show){display:none}
 
 /* hero */
-.hero{position:relative;border-radius:30px;padding:30px 34px;min-height:200px;margin-top:34px;display:flex;align-items:center;color:#17142b;margin-bottom:22px;
+.hero{position:relative;border-radius:30px;padding:34px 34px;min-height:240px;margin-top:34px;color:#17142b;margin-bottom:22px;
   background:linear-gradient(135deg,var(--hero),var(--hero2));box-shadow:var(--shadow)}
 .hero-text{position:relative;z-index:2;max-width:50%}
 .hero h2{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.02;letter-spacing:-1px;color:#14102a}
 .hero p{margin-top:10px;font-weight:500;font-size:14px;color:rgba(20,16,42,.78)}
-.hero .chips:empty{display:none}
 .hero .chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.55);color:#14102a}
 .chip.ok::before,.chip.bad::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
@@ -82,8 +81,8 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 
 .d-pedal{width:285px;left:112px;top:36px;transform:rotate(24deg);filter:drop-shadow(0 22px 22px rgba(20,10,60,.38))}
 .d-pedal svg{width:100%;height:auto;display:block}
 .d-ring2{width:100px;height:100px;left:84px;top:152px;border-radius:50%;background:#fff200;-webkit-mask:radial-gradient(circle,transparent 36%,#000 37%);mask:radial-gradient(circle,transparent 36%,#000 37%);filter:drop-shadow(0 10px 12px rgba(20,10,60,.3))}
-@media(max-width:860px){.hero{min-height:170px}.deco{transform:scale(.72);right:6px}.hero-text{max-width:52%}}
-@media(max-width:700px){.hero{padding:22px;min-height:150px}.hero-text{max-width:56%}.hero p{font-size:13px}.deco{transform:scale(.42);right:-4px;top:-6px}}
+@media(max-width:860px){.deco{transform:scale(.72);right:6px}.hero-text{max-width:52%}}
+@media(max-width:700px){.hero{padding:22px;min-height:190px}.hero-text{max-width:56%}.hero p{font-size:13px}.deco{transform:scale(.42);right:-4px;top:-6px}}
 @media(max-width:560px){.hdr{width:100%;gap:6px;flex-wrap:nowrap}.hdr .pill{margin-right:auto;padding:8px 11px;font-size:12px}.hdr .btn{padding:9px 12px;font-size:12px}.hdr .btn.round{width:38px;height:38px;padding:0;flex:none}.sect span{display:none}.sect h3{font-size:22px}header.top{padding-bottom:12px}}
 
 /* bank days */
@@ -206,10 +205,51 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:30px;padding:0;b
 .navpill button:hover{color:#fff}
 .navpill button.sel{background:#fff;color:#14141c;flex:2.2}
 .navpill button.sel span{display:inline}
+.layoutHead{align-items:center;gap:12px}
+.layoutHead span{margin-left:auto}
+.layoutHead h3{margin-right:auto}
+#tools{gap:6px}
+.savebar .hist{width:34px;height:36px;padding:0;justify-content:center;background:var(--surface2);box-shadow:none;flex:none}
+@media(max-width:440px){.savebar{gap:4px;padding-left:12px}.savebar #dirty{font-size:11px;line-height:1.2}.savebar #dirty b{font-size:12px}.savebar #save,.savebar #reload{padding:9px 10px}}
+#toolbox{margin:auto;width:min(410px,94vw);max-height:90dvh;border:0;border-radius:26px;background:var(--surface);color:var(--ink);padding:22px;box-shadow:var(--shadow)}
+#toolbox::backdrop{background:#100b29a1}
+#toolbox header{display:flex;align-items:center;justify-content:space-between}
+#toolbox h2{font:600 23px 'Outfit',sans-serif}
+#toolbox .seg{display:flex;margin:16px 0}
+#toolbox .seg button{flex:1;padding:9px 3px;font-size:13px}
+#toolbox .btn{background:var(--surface2);box-shadow:none;justify-content:center}
+#toolbox .primary{background:var(--ink);color:var(--surface)}
+#toolbox p{font-size:13px;color:var(--mut);margin:8px 0 14px;overflow-wrap:anywhere}
+#toolbox #toolError{color:var(--bad);margin-bottom:0}
+#toolbox [hidden],#toolError:empty{display:none!important}
+.toolRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.toolRow .btn{flex:1;padding:11px 10px;font-size:13px}
+#toolbox #selection{font-weight:700;color:var(--ink);font-size:15px;margin-bottom:4px}
+#toolbox #summary{margin-top:0;white-space:pre-line}
+#toolbox #toolNote{margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:12px}
+.days{grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:14px}
+@media(max-width:650px){.days{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.days button{padding:7px 4px;gap:0}.days button b{font-size:18px}}
+.insp,.actionGrid>*{min-width:0}
+#insp [hidden]{display:none!important}
+#memory,.actionBar{display:flex;align-items:center;gap:8px;font-size:13px}
+#memory{font-size:12px;color:var(--mut);margin:0 5px 18px}
+#meter{flex:1;min-width:20px;height:8px;accent-color:var(--accent)}
+#memory.invalid{color:var(--bad)}#memory.invalid progress{accent-color:var(--bad)}
+#migration:not(:empty){padding:12px 16px;background:var(--surface);border-radius:16px;font-size:13px;margin-bottom:12px}
+.actionBar{margin:18px 0 12px}.actionBar b{margin-right:auto}
+.actionBar .btn{padding:7px 11px;background:var(--surface2);box-shadow:none}
+.actionRow{border-top:1px solid var(--line);margin-top:16px}
+.actionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.actionRow select{padding-left:10px;font-size:13px;padding-right:26px}
+#insp textarea{width:100%;background:var(--surface2);border:2px solid transparent;color:var(--ink);border-radius:16px;padding:12px;font:14px/1.5 monospace;resize:vertical;outline:none}
+#insp textarea:focus{border-color:var(--accent)}
+#addAction{width:100%;justify-content:center;background:var(--accent-soft);color:var(--ink);box-shadow:none;margin-top:14px}
+#triggerHint{margin:-10px 0 16px}
+@media(max-width:410px){.actionGrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="msg"></div>
+<div id="msg" role="status"></div>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -222,7 +262,7 @@ input[type=range]{width:100%;accent-color:var(--ink);min-height:30px;padding:0;b
           </defs>
           <path class="logo-fill" d="M2715.79 0l661.28 0 0 272.93 -315.36 0 0 266.81 259.46 0 0 279.03 -259.46 0 0 254.04 315.36 0 0 266.25 -661.28 0 0 -520.29 -201.46 0 88.11 -279.03 113.35 0 0 -539.74 -342.15 0 -245.15 943.74 -245.14 -943.74 -342.14 0 403.46 1332.41 183.82 0 183.85 0 403.45 -1332.41zm960.09 1072.8l-253.12 0 0 266.26 253.12 0 0 -266.26zm-3675.88 -1072.79l345.93 0 0 0c150.81,1.44 275.56,9.31 370.73,32.72 365.54,89.95 325.72,744.01 49.55,851.45 172.64,168.3 243.11,428.2 445.99,672.22l-431.82 0c-154.52,-240.73 -262.07,-522.98 -434.45,-718.24l0 500.9 -345.93 0 0 -1339.05zm345.93 272.93l0 435.43c269.99,8.96 336.91,-331.83 167.18,-422.13 -36.43,-19.38 -107.08,-15.65 -167.18,-13.3zm491.04 620.11c105.55,-70.54 146.83,-168.77 172.19,-282.76 13.1,-58.96 18.69,-121.67 16.1,-183.69 -1.2,-27.97 -4.03,-55.73 -8.58,-82.97l104.04 -343.63 183.85 0 183.84 0 403.45 1332.41 -342.16 0 -245.13 -943.72 -230.15 886.09c-60.42,-114.04 -155.59,-299.88 -237.45,-381.73z"/>
         </svg></div>
-      <div><h1>SPM Midcon</h1><small>Controller Editor · sync-7</small></div>
+      <div><h1>SPM Midcon</h1><small>Controller Editor · sync-8</small></div>
     </div>
     <div class="hdr">
       <span class="pill" id="pill"><i></i><span id="pilltxt">Offline</span></span>
@@ -286,8 +326,10 @@ viewBox="0 0 3227.96 2106.92"
 
   <!-- BUTTONS VIEW -->
   <div class="view sel" id="v1">
-    <div class="days" id="tabs"></div>
-    <div class="sect"><h3>Your layout</h3><span>Top row D · E · F, bottom row A · B · C</span></div>
+    <div id="migration"></div><div class="days" id="tabs"></div>
+    <div id="memory"><b>EEPROM</b><progress id="meter" max="1024"></progress><b id="used"></b></div><div class="sect layoutHead"><h3>Your layout</h3><span>Top row D · E · F, bottom row A · B · C</span>
+      <button class="btn sm" id="tools" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/></svg>Tools</button>
+    </div>
     <div class="studio">
       <div class="pedal" id="pedal"></div>
       <section class="card insp" id="insp">
@@ -297,8 +339,8 @@ viewBox="0 0 3227.96 2106.92"
           <div class="pvtools"><span>OLED preview</span><div class="seg"><button id="pvoff" class="sel">OFF</button><button id="pvon">ON</button></div></div>
         </div>
         <label class="field"><span>Display text (max 10)</span><input type="text" id="fname" maxlength="10" autocomplete="off"></label>
-        <label class="field"><span>Function</span><select id="ffn"><optgroup label="Presets"></optgroup><optgroup label="Custom"></optgroup></select></label>
-        <label class="field" id="numf"><span id="numl">CC Number (0-127)</span><input type="number" id="fnum" min="0" max="127" inputmode="numeric"></label>
+        <div class="actionBar"><b>Action 1 · Primary</b><span id="actionCount"></span></div><label class="field"><span>Trigger</span><select id="trigger"></select></label><p class="note" id="triggerHint"></p><label class="field"><span>Function</span><select id="ffn"><optgroup label="Presets"></optgroup><optgroup label="Custom"></optgroup></select></label>
+        <label class="field" id="sysField" hidden><span>SysEx · hex, including F0 and F7</span><textarea id="sys" placeholder="F0 … F7" rows="2" maxlength="300" spellcheck="false"></textarea></label><label class="field" id="numf"><span id="numl">CC Number (0-127)</span><input type="number" id="fnum" min="0" max="127" inputmode="numeric"></label>
         <div class="field"><span class="lbl">Behavior</span><div class="modes" id="modes"></div></div>
         <div id="vals">
           <div class="row2" id="vr1">
@@ -312,7 +354,7 @@ viewBox="0 0 3227.96 2106.92"
         </div>
         <div class="field" style="margin-bottom:0"><span class="lbl">Sends</span><div class="flow" id="flow"></div></div>
         <p class="note" id="hint"></p>
-        <p class="err" id="terr"></p>
+        <div id="extra"></div><button class="btn" id="addAction">＋ Add Action</button><p class="note">Press and Release run on every press and release. Use Tap for a short press only. Actions sharing a trigger run in order.</p><p class="err" id="terr"></p>
       </section>
     </div>
   </div>
@@ -323,9 +365,9 @@ viewBox="0 0 3227.96 2106.92"
       <section class="card">
         <h2>Basic</h2>
         <label class="field"><span>MIDI channel</span><select id="ch"></select></label>
-        <label class="field"><span>Active banks</span><select id="banks"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-        <label class="field"><span>OLED brightness <b id="brv" style="color:var(--ink)"></b></span><input type="range" id="bright" min="0" max="255"></label>
-        <label class="toggle"><div><b>Sync with Pocket Master</b><small>LED/OLED and scenes follow pedal state</small></div><input type="checkbox" class="sw" id="sync"></label>
+        <label class="field"><span>Active banks</span><select id="banks"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label class="field"><span>OLED contrast <b id="brv" style="color:var(--ink)"></b></span><input type="range" id="bright" min="0" max="255" aria-describedby="lightNote"><small class="note" id="lightNote" role="status"></small></label>
+        <label class="field"><span>Long press duration <b id="holdValue"></b></span><input id="hold" type="range" min="200" max="1500" step="10"></label><label class="toggle"><div><b>Sync with Pocket Master</b><small>LED/OLED and scenes follow pedal state</small></div><input type="checkbox" class="sw" id="sync"></label>
       </section>
       <section class="card">
         <h2>Bank switching</h2>
@@ -370,6 +412,8 @@ viewBox="0 0 3227.96 2106.92"
 <div class="dock">
   <div class="savebar">
     <span id="dirty"></span>
+    <button class="btn hist" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg></button>
+    <button class="btn hist" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg></button>
     <button class="btn" id="reload">Reload</button>
     <button class="btn primary" id="save">Save</button>
   </div>
@@ -380,21 +424,42 @@ viewBox="0 0 3227.96 2106.92"
   </nav>
 </div>
 
+<dialog id="toolbox" aria-labelledby="toolsHeading">
+  <header><h2 id="toolsHeading">Layout tools</h2><button class="btn round" aria-label="Close" id="closeTools"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="seg" id="scopes"><button data-type="button">Button</button><button data-type="bank">Bank</button><button data-type="device">Device</button></div>
+  <p id="selection"></p><p id="summary"></p>
+  <div id="actions">
+    <div id="localActions">
+      <div class="toolRow"><button class="btn primary" id="copyItem">Copy</button><button class="btn" id="pasteItem">Paste</button><button class="btn" id="swapItem">Swap…</button></div>
+      <p id="clipInfo"></p>
+    </div>
+    <div class="toolRow"><button class="btn" id="exportItem">Export</button><button class="btn" id="importItem">Import</button></div>
+    <input type="file" hidden id="pickFile">
+  </div>
+  <div id="review" hidden>
+    <label class="field" id="swapField"><span>Swap with</span><select id="swapTarget"></select></label>
+    <p id="reviewText"></p>
+    <div class="toolRow"><button class="btn" id="cancelTool">Cancel</button><button class="btn primary" id="applyTool">Apply</button></div>
+  </div>
+  <p id="toolError" role="alert"></p>
+  <p id="toolNote">Changes stay in the editor until you press Save. You can undo them.</p>
+</dialog>
 <script>
-const FN=[["FX1",44],["FX2",49],["Drive",45],["Delay",50],["EQ",48],["Tuner",58],["Scene 1",82],["Scene 2",83],["Custom CC",20],["Program Change",0]];
+const FN=[["FX1",44],["FX2",49],["Drive",45],["Delay",50],["EQ",48],["Tuner",58],["Scene 1",82],["Scene 2",83],["Custom CC",20],["Program Change",0],["None",0],["SysEx",0]];
 const SHORT=["FX1","FX2","DRIVE","DELAY","EQ","TUNER","SC1","SC2"];
 const PINS=[2,3,4,5,6,7];
 const LABELS=['A','B','C','D','E','F'];
 const ORDER=[3,4,5,0,1,2];
 const $=id=>document.getElementById(id);
-const mk=(fn,num,ind=0)=>({fn,num,ind,va:127,vb:0,nb:num,name:''});
+const mk=(fn,num,ind=0)=>({fn,num,ind,va:127,vb:0,nb:num,name:'',tr:0,hex:'',more:[]});
 const DEF=[
   [mk(0,44),mk(1,49),mk(6,82),mk(2,45),mk(4,48),mk(7,83)],
   [mk(3,50),mk(5,58),mk(8,20),mk(8,21),mk(8,22),mk(8,23)],
   [0,1,2,3,4,5].map(n=>mk(9,n,2)),
   [6,7,8,9,10,11].map(n=>mk(9,n,2))];
+while(DEF.length<8)DEF.push(Array.from({length:6},()=>mk(10,0)));
 let banks=structuredClone(DEF),cur=0,sel=0,pvOn=false;
-let gl={ch:1,sync:1,banks:2,down:[4,5],up:[5,6],bright:143};
+let gl={ch:1,sync:1,banks:2,down:[4,5],up:[5,6],bright:143,hold:500};
 let ex={en:0,cc:11,lo:0,hi:127,rev:0,amin:0,amax:1023};
 let hw=0,saved=null,live=null;
 let port=null,lines=[],waiter=null,busy=false,chain=Promise.resolve();
@@ -412,9 +477,10 @@ const modeOf=c=>c.fn==8?MODES_CC.find(m=>m.v==c.ind):c.fn==9?MODES_PC.find(m=>m.
 
 const catOf=c=>c.fn<=4?'fx':c.fn==5?'tuner':c.fn<8?'scene':c.fn==8?'cc':'pc';
 const CATN={fx:'Effect',tuner:'Tuner',scene:'Scene',cc:'Custom CC',pc:'Program'};
-const labelOf=c=>c.name||(c.fn<8?SHORT[c.fn]:(c.fn==8?'CC':'PC')+c.num);
-const tagOf=c=>c.fn<=4?'SYNC':c.fn==5?'LOCAL':c.fn<8?'SCENE':(c.fn==8?'CC':'PC')+c.num;
+const labelOf=c=>c.name||(c.fn===10?'-':c.fn===11?'SYSEX':'')||(c.fn<8?SHORT[c.fn]:(c.fn==8?'CC':'PC')+c.num);
+const tagOf=c=>c.fn>=10?(c.fn===11?'SYSEX':'-'):c.fn<=4?'SYNC':c.fn==5?'LOCAL':c.fn<8?'SCENE':(c.fn==8?'CC':'PC')+c.num;
 function flow(c){
+  if(c.fn>=10)return [['Press',c.fn===10?'None':'SysEx · '+Math.ceil(compact(c.hex).length/2)+' B']];
   const cc='CC '+c.num;
   if(c.fn==8){
     if(c.ind==3)return[['Press',`<code>${cc} = ${c.va}</code>`],['Release','<code>—</code>']];
@@ -428,6 +494,8 @@ function flow(c){
   return[['Press',`<code>CC ${c.num} = 127 / 0</code> alternates`]];
 }
 function hint(c){
+  if(c.fn>=10)return 'No local toggle. Additional actions use the same MIDI channel.';
+  if(c.tr!==0&&modeOf(c)?.vals!==undefined&&[1,3].includes(c.ind))return 'Single message on the selected trigger.';
   if(c.fn==8)return['OLED inverts when ON (after value 1), normal after value 2.','OLED inverts while held.','OLED inverts when selected; other preset buttons in bank show normal.','OLED inverts while held.'][c.ind];
   if(c.fn==9)return['OLED inverts on each press.','OLED inverts while held.','OLED inverts when selected; others in bank normal.'][c.ind];
   if(c.fn>=6)return'OLED invert follows scene on pedal.';
@@ -435,14 +503,14 @@ function hint(c){
   return'OLED invert follows effect state on Pocket Master.';
 }
 const inr=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m;
-const btnErr=c=>!inr(c.num,127)?'Value must be 0-127.':c.fn==8&&(!inr(c.va,127)||(modeOf(c).vals>1&&(!inr(c.vb,127)||!inr(c.nb,127))))?'Numbers and values must be 0-127.':'';
+const btnErr=c=>!inr(c.num,127)?'Value must be 0-127.':![c.va,c.vb,c.nb].every(n=>inr(n,127))?'Numbers and values must be 0-127.':actionError(c);
 const cur_=()=>banks[cur][sel];
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 // Build UI
 for(let i=1;i<=16;i++)$('ch').add(new Option(i,i));
 for(const id of['d0','d1','u0','u1'])for(let i=1;i<=6;i++)$(id).add(new Option(i,i));
-for(let b=0;b<4;b++){const t=document.createElement('button');t.onclick=()=>pickBank(b);$('tabs').append(t)}
+for(let b=0;b<8;b++){const t=document.createElement('button');t.onclick=()=>pickBank(b);$('tabs').append(t)}
 const tiles=[];
 for(const i of ORDER){
   const t=document.createElement('div');t.className='tile';if(i>=3)t.classList.add('top-row');t.tabIndex=0;t.setAttribute('role','button');
@@ -459,7 +527,11 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
 $('pvoff').onclick=()=>{pvOn=false;render()};$('pvon').onclick=()=>{pvOn=true;render()};
 $('fname').oninput=e=>{const v=e.target.value.replace(/[^\x20-\x7E]|,/g,'').slice(0,10);if(v!==e.target.value)e.target.value=v;cur_().name=v;render()};
 $('ffn').onchange=e=>{const o=cur_();const was=o.fn;o.fn=+e.target.value;o.num=FN[o.fn][1];o.nb=o.num;
-  if(o.fn<8){o.ind=0;o.va=127;o.vb=0}else if(was<8){o.ind=0;o.va=127;o.vb=0}else if(o.fn==9&&o.ind==3)o.ind=0;render()};
+  if(o.fn!==11)o.hex='';
+  if(o.fn>=10||o.fn<8||was<8){o.ind=0;o.va=127;o.vb=0}
+  else if(o.fn==9&&o.ind==3)o.ind=0;
+  if(o.fn===8&&o.ind===1&&o.tr!==0)o.ind=3;
+  render()};
 const setNum=e=>{const o=cur_(),old=o.num,v=e.target.value===''?NaN:+e.target.value;o.num=v;if(Number.isInteger(v)&&o.nb===old)o.nb=v;render()};
 $('fnum').oninput=setNum;$('fna').oninput=setNum;
 $('fnb').oninput=e=>{cur_().nb=e.target.value===''?NaN:+e.target.value;render()};
@@ -473,6 +545,14 @@ function drawOled(el,c,inv,b){
   const s=el.querySelectorAll('.oinfo span');s[0].textContent=(el.classList.contains('big')?'Bank ':'B')+(b+1);s[1].textContent=tagOf(c);
 }
 function render(){
+  // A field hidden by a mode change must still serialize to a valid SETBTN value.
+  const edit=cur_();
+  if(edit.fn!==8||modeOf(edit).vals<2){
+    if(!inr(edit.nb,127))edit.nb=inr(edit.num,127)?edit.num:0;
+    if(!inr(edit.vb,127))edit.vb=0;
+    if(edit.fn!==8&&!inr(edit.va,127))edit.va=127;
+  }
+  recordEdit();
   [...$('tabs').children].forEach((t,b)=>{
     t.innerHTML='<small>Bank</small><b>'+(b+1)+'</b>';
     t.className=(b==cur?'sel ':'')+(b>=gl.banks?'off ':'')+(saved&&!same(banks[b],saved.banks[b])?'dot':'');
@@ -481,12 +561,12 @@ function render(){
   tiles.forEach((t,i)=>{
     const c=banks[cur][i];drawOled(t.querySelector('.oled'),c,false,cur);
     const k=catOf(c),mm=modeOf(c);t.dataset.cat=k;
-    t.querySelector('.tag').textContent=CATN[k];
-    t.querySelector('.l1').textContent=(c.fn==9?'PC ':'CC ')+c.num+(mm&&mm.vals>1&&c.nb!==c.num?' / '+c.nb:'');
+    t.querySelector('.tag').textContent=c.fn>=10?FN[c.fn][0]:CATN[k];
+    t.querySelector('.l1').textContent=c.more.length?'×'+(1+c.more.length):c.fn>=10?'':(c.fn==9?'PC ':'CC ')+c.num+(mm&&mm.vals>1&&c.nb!==c.num?' / '+c.nb:'');
     t.classList.toggle('sel',i==sel);t.classList.toggle('dirty',!!saved&&!same(c,saved.banks[cur][i]));
   });
   const c=cur_();
-  $('heroBank').textContent=cur+1;$('insp').dataset.cat=catOf(c);$('icat').textContent=CATN[catOf(c)];
+  $('heroBank').textContent=cur+1;$('insp').dataset.cat=catOf(c);$('icat').textContent=c.fn>=10?FN[c.fn][0]:CATN[catOf(c)];
   $('inum').textContent=LABELS[sel];
   drawOled($('bigO'),c,pvOn,cur);$('pvoff').classList.toggle('sel',!pvOn);$('pvon').classList.toggle('sel',pvOn);
   const nm=$('fname');setVal(nm,c.name);nm.placeholder=labelOf({...c,name:''});
@@ -497,10 +577,10 @@ function render(){
   const key=ml?(c.fn+'|'+c.ind):'sync';
   if(!ml){box.innerHTML='<button class="mode sel" disabled><b>Synced</b><small>OLED follows effect/scene state</small></button>';box.dataset.k='sync'}
   else{box.innerHTML='';ml.forEach(m=>{const b=document.createElement('button');b.className='mode'+(m.v==c.ind?' sel':'');
-    b.innerHTML=`<b>${m.t}</b><small>${m.d}</small>`;b.onclick=()=>{cur_().ind=m.v;render()};box.append(b)})}
+    b.innerHTML=`<b>${m.t}</b><small>${m.d}</small>`;b.onclick=()=>{cur_().ind=m.v;if(cur_().fn===8&&m.v===1)cur_().tr=0;render()};box.append(b)})}
   const m=modeOf(c);
   const two=!!m&&m.vals>1;
-  $('numf').style.display=two?'none':'';
+  $('numf').style.display=two||c.fn>=10?'none':'';
   $('vals').style.display=m&&m.vals>0?'':'none';
   if(m&&m.vals>0){
     $('naf').style.display=two?'':'none';$('vr1').classList.toggle('one',!two);$('vr2').style.display=two?'':'none';
@@ -508,9 +588,10 @@ function render(){
     setVal($('fva'),c.va);
     if(two){$('nbl').textContent='CC number · '+m.l2;$('val2l').textContent='Value · '+m.l2;setVal($('fnb'),c.nb);setVal($('fvb'),c.vb)}
   }
-  $('flow').innerHTML=flow(c).map(r=>`<div><em>${r[0]}</em><span>${r[1]}</span></div>`).join('');
+  $('flow').innerHTML=flow(c).map(r=>`<div><em>${r[0].replace('Press',TRIG[c.tr])}</em><span>${r[1]}</span></div>`).join('');
   $('hint').textContent=hint(c);$('terr').textContent=btnErr(c);
   $('ch').value=gl.ch;$('banks').value=gl.banks;$('bright').value=gl.bright;$('brv').textContent=Math.round(gl.bright/2.55)+'%';
+  syncLight();
   $('d0').value=gl.down[0];$('d1').value=gl.down[1];$('u0').value=gl.up[0];$('u1').value=gl.up[1];$('sync').checked=!!gl.sync;
   $('exen').checked=!!ex.en;$('exrev').checked=!!ex.rev;
   setVal($('excc'),ex.cc);setVal($('exlo'),ex.lo);setVal($('exhi'),ex.hi);setVal($('examin'),ex.amin);setVal($('examax'),ex.amax);
@@ -519,31 +600,63 @@ function render(){
   $('gerr').textContent=g;
   const e=!inr(ex.cc,127)||!inr(ex.lo,127)||!inr(ex.hi,127)||!inr(ex.amin,1023)||!inr(ex.amax,1023)?'Expression values out of range.':ex.amin==ex.amax?'ADC min and max cannot be the same.':'';
   $('eerr').textContent=e;
-  drawLive();mark();
+  renderActions(c);drawLive();mark();
 }
 const valid=()=>banks.every(b=>b.every(c=>!btnErr(c)))&&!$('gerr').textContent&&!$('eerr').textContent;
-const snap=()=>JSON.stringify({banks,gl,ex});
 function dirtyCount(){
   if(!saved)return 0;let n=0;
-  for(let b=0;b<4;b++)for(let i=0;i<6;i++)if(!same(banks[b][i],saved.banks[b][i]))n++;
+  for(let b=0;b<8;b++)for(let i=0;i<6;i++)if(!same(banks[b][i],saved.banks[b][i]))n++;
   if(!same(gl,saved.gl))n++;if(!same(ex,saved.ex))n++;return n;
 }
 function mark(){
+  $('undo').disabled=busy||!past.length;
+  $('redo').disabled=busy||!future.length;
+  $('tools').disabled=busy;
   const n=dirtyCount();
-  $('dirty').innerHTML=!saved?'':n?`<b>${n}</b> unsaved changes`:'All saved';
-  $('save').disabled=!port||busy||!saved||!valid()||n==0;
-  $('reload').disabled=!port||busy;
+  $('dirty').innerHTML=!saved?'':n?`<b>${n}</b> unsaved changes`:format8===7?'Convert to sync-8':format8===0?'Needs setup':'All saved';
+  $('save').disabled=!port||busy||!saved||!valid()||!capacityOK||(n===0&&format8===8);
+  $('reload').disabled=!port||busy||!saved;
   $('pill').classList.toggle('on',!!port);
   $('pilltxt').textContent=port?(saved?'Connected':'Connecting…'):'Offline';
 }
-const say=t=>{const m=$('msg');m.textContent=t;m.classList.toggle('msg-show',!!t);setTimeout(()=>{if(m.textContent===t)m.textContent='';m.classList.remove('msg-show')},t.length>50?4000:3000)};
+let messageTimer;
+const say=t=>{const m=$('msg');clearTimeout(messageTimer);m.textContent=t;m.classList.toggle('msg-show',!!t);messageTimer=setTimeout(()=>{m.textContent='';m.classList.remove('msg-show')},t.length>50?4000:3000)};
 function chips(){
   const n=[0,1,2,3,4,5].filter(i=>hw>>i&1).length,miss=[0,1,2,3,4,5].filter(i=>!(hw>>i&1)).map(i=>i+1);
   $('chips').innerHTML=!port?'':`<span class="chip ${n==6?'ok':'bad'}">OLEDs ${n}/6${miss.length&&n?' (missing: '+miss.join(', ')+')':''}</span>`+(n==0?'<span class="chip bad">Check PCA9548A wiring & I2C address</span>':'');
 }
 $('ch').onchange=e=>{gl.ch=+e.target.value;render()};
 $('banks').onchange=e=>{gl.banks=+e.target.value;render()};
+let lightCap=false,lightSent=null,lightTimer=null,lightPending=false;
+function syncLight(){
+  const note=$('lightNote');
+  if(!port||!saved){note.textContent='Connect to preview contrast. Minimum is not a power switch.';return}
+  if(!lightCap){note.textContent='This firmware applies contrast on Save. Update firmware for live preview.';return}
+  if(!hw){note.textContent='No OLED detected.';return}
+  if(busy||lightPending||lightTimer!==null||lightSent===gl.bright)return;
+  lightTimer=setTimeout(async()=>{
+    lightTimer=null;
+    if(!port||!saved||busy||!lightCap||lightSent===gl.bright)return;
+    const device=port,value=gl.bright;
+    lightSent=value;lightPending=true;
+    try{
+      const lines=await ask('BRIGHT,'+value,l=>l.startsWith('LIGHT,')||l==='ERR');
+      if(device!==port)return;
+      const mask=Number(lines.at(-1).split(',')[1]);
+      if(!Number.isInteger(mask))throw Error();
+      const n=LABELS.filter((_,i)=>mask&(1<<i)).length;
+      note.textContent=n===6?'Live preview · Save to keep this contrast.':
+        n+'/6 displays acknowledged. Check OLED wiring.';
+    }catch{
+      if(device===port)note.textContent='Preview failed. Move the slider to retry.';
+    }finally{
+      lightPending=false;
+      if(device===port&&gl.bright!==value)syncLight();
+    }
+  },80);
+}
 $('bright').oninput=e=>{gl.bright=+e.target.value;render()};
+$('bright').onchange=()=>{group=null};
 $('sync').onchange=e=>{gl.sync=e.target.checked?1:0;render()};
 for(const[id,arr,k]of[['d0','down',0],['d1','down',1],['u0','up',0],['u1','up',1]])$(id).onchange=e=>{gl[arr][k]=+e.target.value;render()};
 const num=(id,k)=>$(id).oninput=e=>{ex[k]=e.target.value===''?NaN:+e.target.value;render()};
@@ -578,6 +691,7 @@ async function readLoop(t){
       lines.push(l);waiter&&waiter()}}
   }catch(e){}
   if(port!==t)return;
+  offlineDraft=offlineDraft||dirtyCount()>0;
   port=null;saved=null;live=null;chips();$("connect").disabled=$("usb").disabled=false;say('Disconnected. Unplug, replug, then reload.');render();
 }
 async function openSerial(){
@@ -585,7 +699,8 @@ async function openSerial(){
   const p=await navigator.serial.requestPort();
   await p.open({baudRate:115200});
   const r=p.readable.getReader(),w=p.writable.getWriter();
-  return{read:async()=>{const{value,done}=await r.read();return done?null:value},write:b=>w.write(b)};
+  return{read:async()=>{const{value,done}=await r.read();return done?null:value},write:b=>w.write(b),
+    close:async()=>{await r.cancel();r.releaseLock();w.releaseLock();await p.close()}};
 }
 async function openUsb(){
   if(!navigator.usb)throw new Error('WebUSB unavailable. Use HTTPS in Chrome');
@@ -613,7 +728,7 @@ async function openUsb(){
     read:async()=>{const r=await d.transferIn(inEp.endpointNumber,inEp.packetSize);
       if(r.status!=='ok')return null;
       return new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength)},
-    write:b=>d.transferOut(outEp.endpointNumber,b)
+    write:b=>d.transferOut(outEp.endpointNumber,b),close:()=>d.close()
   };
 }
 function rawAsk(cmd,isEnd,ms){
@@ -630,51 +745,419 @@ async function command(cmd){
   const r=await ask(cmd,l=>l==='OK'||l==='ERR');
   if(r.at(-1)!=='OK')throw new Error('Controller rejected '+cmd.split(',')[0]);
 }
-async function load(){
-  const r=await ask('GETALL',l=>l==='END',4000);let n=0;
-  const nb=structuredClone(DEF);
-  for(const l of r){const p=l.split(',');
-    if(p[0]==='GL'){gl={ch:+p[1],sync:+p[2],banks:+p[3],down:[+p[4],+p[5]],up:[+p[6],+p[7]],bright:+p[8]}}
-    if(p[0]==='EX'){ex={en:+p[1],cc:+p[2],lo:+p[3],hi:+p[4],rev:+p[5],amin:+p[6],amax:+p[7]}}
-    if(p[0]==='HW')hw=+p[1];
-    if(p[0]==='BTN'){nb[p[1]-1][p[2]-1]={fn:+p[3],num:+p[4],ind:+p[5],va:+p[6],vb:+p[7],nb:+p[8],name:p.slice(9).join(',')};n++}}
-  if(n!==24)throw new Error('Incomplete data, reload');
-  banks=nb;saved=JSON.parse(snap());chips();render();
+// sync-8 EEPROM format. All addresses are little-endian. Marker 24 is committed last.
+const TRIG=['Press','Release','Tap','Long Press','Double Tap'];
+const TYPES=['Control Change','Program Change','SysEx'];
+const CONDITIONS=['Always','When OLED is on','When OLED is off'];
+const hexByte=v=>v.toString(16).padStart(2,'0').toUpperCase();
+const compact=s=>s.replace(/\s+/g,'').toUpperCase();
+const frameOK=s=>typeof s==='string'&&/^F0(?:[0-7][0-9A-F]){1,46}F7$/.test(compact(s));
+const hexBytes=s=>compact(s).match(/../g).map(v=>parseInt(v,16));
+function actionError(c){
+  if(!inr(c.tr,4)||!Array.isArray(c.more)||c.more.length>7)return 'Invalid trigger or action count.';
+  if(c.fn===8&&c.ind===1&&c.tr!==0)return 'Press & Release needs the Press trigger.';
+  if(c.fn===11&&!frameOK(c.hex))return 'Enter F0 … F7 with 7-bit data, 3–48 bytes total.';
+  for(const [i,a] of c.more.entries()){
+    if(!a||!inr(a.tr,4)||!inr(a.type,2)||!inr(a.cond,2)||!inr(a.n,127)||!inr(a.v,127))return 'Check action '+(i+2)+' and MIDI values (0–127).';
+    if(a.type===2&&!frameOK(a.hex))return 'Action '+(i+2)+' needs F0 … F7 with 7-bit data, 3–48 bytes total.';
+  }
+  return '';
+}
+function crc16(buf){
+  let crc=65535;
+  for(let i=0;i<buf.length;i++){
+    if([24,61,62].includes(i))continue;
+    crc^=buf[i]<<8;
+    for(let j=0;j<8;j++)crc=((crc<<1)^((crc&32768)?0x1021:0))&65535;
+  }
+  return crc;
+}
+function encode8({banks,gl,ex}){
+  const buf=Array(64).fill(0),refs=[],frames=new Map();
+  function word(p,v){buf[p]=v&255;buf[p+1]=v>>8}
+  buf[6]=gl.ch-1;buf[7]=gl.sync;buf[24]=129;buf[25]=gl.banks;
+  [...gl.down,...gl.up].forEach((v,i)=>buf[26+i]=v-1);
+  buf[30]=gl.bright;buf[32]=ex.en;buf[33]=ex.cc;buf[34]=ex.lo;buf[35]=ex.hi;buf[36]=ex.rev;
+  word(37,ex.amin);word(39,ex.amax);buf[63]=gl.hold/10;
+  for(const [b,bank] of banks.entries()){
+    word(41+b*2,buf.length);
+    for(const c of bank){
+      if(c.fn===11)refs.push([buf.length+1,compact(c.hex)]);
+      buf.push(c.fn|(c.ind<<4)|((c.tr&3)<<6),c.num,c.va,c.nb,c.vb,c.name.length|(c.more.length<<4)|((c.tr&4)<<5));
+      for(const ch of c.name)buf.push(ch.charCodeAt(0));
+      for(const a of c.more){
+        if(a.type===2)refs.push([buf.length+1,compact(a.hex)]);
+        buf.push(a.tr|(a.type<<3)|(a.cond<<5),a.n,a.v);
+      }
+    }
+  }
+  word(57,buf.length);
+  for(const [at,key] of refs){
+    if(!frames.has(key)){
+      const data=hexBytes(key);frames.set(key,buf.length);buf.push(data.length,...data);
+    }
+    word(at,frames.get(key));
+  }
+  word(59,buf.length);word(61,crc16(buf));
+  return buf;
+}
+function decode8(buf,legacy){
+  const word=p=>buf[p]+buf[p+1]*256;
+  requireValue(legacy?buf.length===448&&buf[24]===96:
+    buf[24]===129&&buf.length===word(59)&&buf.length<=1024&&word(61)===crc16(buf),'Incomplete or damaged controller data.');
+  function frame(at){
+    const p=word(at),n=buf[p];
+    requireValue(p>=word(57)&&n>=3&&n<=48&&p+n<buf.length);
+    return buf.slice(p+1,p+1+n).map(hexByte).join(' ');
+  }
+  const gl={ch:buf[6]+1,sync:buf[7],banks:buf[25],down:[buf[26]+1,buf[27]+1],up:[buf[28]+1,buf[29]+1],bright:buf[30],hold:legacy?500:buf[63]*10};
+  const ex={en:buf[32],cc:buf[33],lo:buf[34],hi:buf[35],rev:buf[36],amin:word(37),amax:word(39)};
+  const banks=[];
+  for(let b=0;b<(legacy?4:8);b++){
+    const bank=[];banks.push(bank);
+    let p=legacy?64+b*96:word(41+b*2);
+    for(let i=0;i<6;i++){
+      if(legacy){
+        const name=String.fromCharCode(...buf.slice(p+5,p+15)).split('\0')[0];
+        bank.push({fn:buf[p],num:buf[p+1],ind:buf[p+2],va:buf[p+3],vb:buf[p+4],nb:buf[p+15],name});p+=16;continue;
+      }
+      const h=buf[p],m=buf[p+5],fn=h&15,ind=(h>>4)&3,tr=(h>>6)|((m>>5)&4);
+      const c=mk(fn,fn===11?0:buf[p+1],ind);
+      c.va=fn===11?127:buf[p+2];c.nb=buf[p+3];c.vb=buf[p+4];c.tr=tr;
+      if(fn===11)c.hex=frame(p+1);
+      p+=6;c.name=String.fromCharCode(...buf.slice(p,p+(m&15)));p+=m&15;
+      for(let j=0;j<((m>>4)&7);j++,p+=3){
+        const op=buf[p],type=(op>>3)&3;
+        c.more.push({tr:op&7,type,cond:op>>5,n:type===2?0:buf[p+1],v:type===2?127:buf[p+2],hex:type===2?frame(p+1):''});
+      }
+      bank.push(c);
+    }
+  }
+  return parseDevice({banks,gl,ex});
+}
+let format8=8, capacityOK=true;
+async function load(mode,expected){
+  const r=await ask('GET8',l=>l==='END',5000);
+  const fmt=Number(r.find(l=>l.startsWith('FMT,'))?.slice(4));
+  requireValue([0,7,8].includes(fmt),'Missing controller format.');
+  const bytes=r.filter(l=>l.startsWith('D,')).flatMap(l=>{
+    requireValue(/^(?:[A-F0-9]{2}){1,16}$/.test(l.slice(2)),'Invalid data block.');return hexBytes(l.slice(2));
+  });
+  if(expected)requireValue(fmt===8&&same(expected,bytes),'Read-back failed. Save again or reload.');
+  hw=Number(r.find(l=>l.startsWith('HW,'))?.slice(3))||0;
+  const device=fmt?decode8(bytes,fmt===7):structuredClone(initial);
+  const keep=mode==='connect'&&(past.length||offlineDraft)&&!same(device,state())&&
+    confirm('Keep your entire offline layout and settings? Cancel loads the controller instead.');
+  format8=fmt;saved=device;offlineDraft=false;
+  lightCap=r.includes('CAP,BRIGHT');
+  if(mode==='connect'||mode==='reload')lightSent=null;
+  if(mode==='save'&&lightCap){
+    lightSent=device.gl.bright;
+    $('lightNote').textContent='Contrast saved. Move the slider to preview.';
+  }
+  if(!keep)({banks,gl,ex}=structuredClone(device));
+  if(mode==='connect'){resetHistory();if(keep)past.push(structuredClone(device))}
+  else if(mode==='save')current=structuredClone(device);
+  chips();render();return keep;
+}
+async function save8(){
+  if(!valid()||!capacityOK)return;
+  const bytes=encode8(parseDevice(state()));
+  requireValue(bytes.length<=1024,'Configuration exceeds 1024 bytes.');
+  if(format8!==8&&!confirm(format8===7?'Convert the controller to sync-8? Export a backup first. The old firmware cannot read the new format.':'Initialize EEPROM with this layout? Any unreadable configuration will be replaced.'))return;
+  try{
+    await command('BEGIN8');
+    for(let i=0;i<bytes.length;i+=16){
+      $('dirty').textContent='Saving '+Math.floor(i*100/bytes.length)+'%';
+      await command('W'+i.toString(16).toUpperCase().padStart(4,'0')+bytes.slice(i,i+16).map(hexByte).join(''));
+    }
+    await command('END8');await load('save',bytes);
+  }catch(e){format8=0;offlineDraft=true;render();throw Error(e.message+' Keep this draft and retry Save.')}
+  await command('BANK,'+(cur+1));say('Saved and verified.');
 }
 async function run(fn){
-  busy=true;mark();
+  if(busy)return;
+  busy=true;document.querySelector('.wrap').inert=true;mark();
   try{await fn()}catch(e){say(e.message)}
-  busy=false;mark();
+  busy=false;document.querySelector('.wrap').inert=false;mark();syncLight();
 }
 const connect=open=>run(async()=>{
   const t=await open();
   port=t;readLoop(t);$('connect').disabled=$('usb').disabled=true;mark();
+  try{
   say('Waiting for Arduino…');
   await new Promise(r=>setTimeout(r,2500));
   await command('DBG,0').catch(()=>command('DBG,0'));
   const v=await ask('VER',l=>l.startsWith('VER,'));
-  if(v.at(-1)!=='VER,sync-7')throw new Error('Wrong firmware: '+v.at(-1).slice(4));
-  await load();say('Connected. Config loaded.');
+  if(v.at(-1)!=='VER,sync-8')throw new Error('Wrong firmware: '+v.at(-1).slice(4));
+  const kept=await load('connect');say(kept?'Connected. Offline draft kept.':'Connected. Config loaded.');
   port.write(new TextEncoder().encode('EXPLIVE\n'));
+  }catch(error){
+    if(port===t){port=null;saved=null;live=null;chips();$('connect').disabled=$('usb').disabled=false}
+    if(t.close)await t.close().catch(()=>{});
+    throw error;
+  }
 });
 $('connect').onclick=()=>connect(openSerial);
 $('usb').onclick=()=>connect(openUsb);
-$('reload').onclick=()=>run(async()=>{await load();say('Config reloaded.')});
-$('save').onclick=()=>run(async()=>{
-  say('Saving…');
-  const s=saved;
-  if(!same(gl,s.gl))
-    await command(`SETGL,${gl.ch},${gl.sync},${gl.banks},${gl.down[0]},${gl.down[1]},${gl.up[0]},${gl.up[1]},${gl.bright}`);
-  if(!same(ex,s.ex))
-    await command(`SETEXP,${ex.en},${ex.cc},${ex.lo},${ex.hi},${ex.rev},${ex.amin},${ex.amax}`);
-  for(let b=0;b<4;b++)for(let i=0;i<6;i++){const c=banks[b][i];
-    if(!same(c,s.banks[b][i]))
-      await command(`SETBTN,${b+1},${i+1},${c.fn},${c.num},${c.fn>=8?c.ind:0},${c.fn>=8?c.va:127},${c.fn>=8?c.vb:0},${c.fn>=8?c.nb:c.num},${c.name}`)}
-  await load();
-  await command('BANK,'+(cur+1)).catch(()=>{});
-  say('Saved to controller.');
-});
+$('reload').onclick=()=>run(async()=>{if(dirtyCount()&&!confirm('Replace unsaved edits with the controller configuration?'))return;await load('reload');say('Config reloaded.')});
+$('save').onclick=()=>run(save8);
 setInterval(()=>{if(port&&!busy&&document.visibilityState==='visible')port.write(new TextEncoder().encode('EXPLIVE\n')).catch(()=>{})},1000);
+let offlineDraft=false;
+// Editor history tracks configuration only. Coalesce consecutive edits in one field.
+const state=()=>({banks,gl,ex});
+const past=[],future=[];
+let current=structuredClone(state()),group=null;
+function resetHistory(){
+  past.length=future.length=0;
+  current=structuredClone(state());group=null;
+}
+document.addEventListener('focusout',()=>group=null);
+function recordEdit(){
+  if(same(current,state()))return;
+  const field=document.activeElement.matches("input,textarea")?document.activeElement:null;
+  if(!field||group!==field){
+    past.push(current);
+    if(past.length>100)past.shift();
+  }
+  group=field;
+  current=structuredClone(state());future.length=0;
+}
+function travel(from,to){
+  if(busy||!from.length||$('toolbox').open)return;
+  document.activeElement.blur();
+  to.push(current);current=from.pop();group=null;
+  ({banks,gl,ex}=structuredClone(current));render();
+}
+$('undo').onclick=()=>travel(past,future);
+$('redo').onclick=()=>travel(future,past);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||$('toolbox').open||e.target.matches('input,textarea'))return;
+  const key=e.key.toLowerCase();
+  if(key==='z'||key==='y'){
+    e.preventDefault();
+    (key==='y'||e.shiftKey?$('redo'):$('undo')).click();
+  }
+});
+
+// Accept sync-7 files and validate new fields before changing the draft.
+function requireValue(test,message='Invalid configuration data.'){
+  if(!test)throw new Error(message);
+}
+function parseButton(c){
+  requireValue(c&&inr(c.fn,11)&&inr(c.ind,c.fn===8?3:c.fn===9?2:0)
+    &&[c.num,c.va,c.vb,c.nb].every(v=>inr(v,127))
+    &&typeof c.name==='string'&&c.name.length<=10&&!/[^\x20-\x7e]|,/.test(c.name),
+    'Check the button name, mode and MIDI values.');
+  const {fn,num,ind,va,vb,nb,name}=c;
+  const out={fn,num,ind,va,vb,nb,name,tr:c.tr??0,hex:c.hex??'',more:c.more??[]};
+  requireValue(typeof out.hex==='string'&&!actionError(out),'Check triggers, action values and SysEx data.');
+  out.more=out.more.map(({tr,type,cond,n,v,hex})=>({tr,type,cond,n,v,hex:type===2?hex:''}));
+  return out;
+}
+function parseBank(data){
+  requireValue(Array.isArray(data)&&data.length===6,'A bank must contain six buttons.');
+  return data.map(parseButton);
+}
+function parseDevice(data){
+  requireValue(data&&Array.isArray(data.banks)&&[4,8].includes(data.banks.length)&&data.gl&&data.ex,'Incomplete device configuration.');
+  const {ch,sync,banks:count,down,up,bright}=data.gl;
+  const combo=a=>Array.isArray(a)&&a.length===2&&a.every(v=>inr(v,6)&&v>0)&&a[0]!==a[1];
+  requireValue(inr(ch,16)&&ch>0&&inr(sync,1)&&inr(count,data.banks.length)&&count>0&&combo(down)&&combo(up)&&inr(bright,255),'Invalid device settings.');
+  const {en,cc,lo,hi,rev,amin,amax}=data.ex;
+  requireValue(inr(en,1)&&inr(rev,1)&&[cc,lo,hi].every(v=>inr(v,127))&&inr(amin,1023)&&inr(amax,1023)&&amin!==amax,'Check expression settings and calibration.');
+  const hold=data.gl.hold??500;
+  requireValue(inr(hold,1500)&&hold>=200&&hold%10===0);
+  const expanded=data.banks.map(parseBank);
+  while(expanded.length<8)expanded.push(structuredClone(DEF[expanded.length]));
+  return {banks:expanded,gl:{ch,sync,banks:count,down,up,bright,hold},ex:{en,cc,lo,hi,rev,amin,amax}};
+}
+const formats={
+  button:{ext:'ravebutton',parse:parseButton},
+  bank:{ext:'ravebank',parse:parseBank},
+  device:{ext:'ravebackup',parse:parseDevice}
+};
+const clips={},box=$('toolbox');
+let scope='button',fileRead=0;
+const item=()=>scope==='button'?cur_():scope==='bank'?banks[cur]:state();
+const locationName=(b,i)=>'Bank '+(b+1)+(i===undefined?'':' · Button '+LABELS[i]);
+const destination=()=>scope==='device'?'Whole device':locationName(cur,scope==='button'?sel:undefined);
+function describe(data){
+  if(scope==='button')return labelOf(data)+' · '+TRIG[data.tr]+' · '+(data.more.length+1)+' action(s)'+(data.fn>=10?'':' · '+(data.fn===9?'PC ':'CC ')+data.num+(modeOf(data)?' · '+modeOf(data).t:''));
+  if(scope==='bank')return data.map((c,i)=>LABELS[i]+' '+labelOf(c)).join('  ·  ');
+  return '8 banks (48 buttons) · MIDI channel '+data.gl.ch+' · Settings & expression calibration';
+}
+function showTools(type){
+  scope=type;fileRead++;
+  for(const b of $('scopes').children){
+    b.classList.toggle('sel',b.dataset.type===scope);
+    b.setAttribute('aria-pressed',b.dataset.type===scope);
+  }
+  $('actions').hidden=false;$('review').hidden=true;$('toolError').textContent='';
+  $('selection').textContent=destination();$('summary').textContent=describe(item());
+  $('localActions').hidden=scope==='device';
+  const clip=clips[scope];
+  $('pasteItem').disabled=!clip;
+  $('clipInfo').textContent=clip?'Copied from '+clip.source:'Copy here, then select a destination and open Tools again.';
+  $('exportItem').textContent=scope==='device'?'Backup device':'Export '+scope;
+  $('importItem').textContent=scope==='device'?'Restore backup':'Import '+scope;
+  $('toolNote').textContent=(scope==='device'?(saved?'Backup includes unsaved edits. ':'Offline backup uses the current editor data. Connect first to read your controller. '):'')+'Only Save writes to the controller.';
+}
+$('tools').onclick=()=>{showTools(scope);box.showModal()};
+$('closeTools').onclick=()=>box.close();
+box.onclose=()=>fileRead++;
+for(const b of $('scopes').children)b.onclick=()=>showTools(b.dataset.type);
+$('cancelTool').onclick=()=>showTools(scope);
+function checkedItem(){
+  try{return formats[scope].parse(item())}
+  catch(e){$('toolError').textContent=e.message}
+}
+$('copyItem').onclick=()=>{
+  const data=checkedItem();if(!data)return;
+  clips[scope]={source:destination(),data};
+  box.close();say('Copied '+destination());
+};
+function review(action,message,apply){
+  $('toolError').textContent='';$('actions').hidden=true;$('review').hidden=false;
+  $('swapField').hidden=action!=='Swap';
+  $('reviewText').textContent=message;$('applyTool').textContent=action;
+  $('applyTool').onclick=()=>{
+    apply();box.close();render();say(destination()+' updated in editor.');
+  };
+  (action==='Swap'?$('swapTarget'):$('cancelTool')).focus();
+}
+function replaceItem(data){
+  if(scope==='device')({banks,gl,ex}=data);
+  else if(scope==='bank')banks[cur]=data;
+  else banks[cur][sel]=data;
+}
+$('pasteItem').onclick=()=>{
+  const clip=clips[scope];
+  review('Paste','Replace '+destination()+' with the copy from '+clip.source+'? '+describe(clip.data),()=>replaceItem(structuredClone(clip.data)));
+};
+$('swapItem').onclick=()=>{
+  const list=$('swapTarget');list.replaceChildren();
+  banks.forEach((bank,b)=>{
+    if(scope==='bank'){
+      if(cur!==b)list.add(new Option(locationName(b),b));
+    }else bank.forEach((c,i)=>{
+      if(b!==cur||i!==sel)list.add(new Option(locationName(b,i)+' · '+labelOf(c),b*6+i));
+    });
+  });
+  review('Swap','Both positions will exchange their complete settings.',()=>{
+    const k=+list.value,b=Math.floor(k/6),i=k%6;
+    if(scope==='bank')[banks[cur],banks[k]]=[banks[k],banks[cur]];
+    else [banks[cur][sel],banks[b][i]]=[banks[b][i],banks[cur][sel]];
+  });
+};
+$('exportItem').onclick=()=>{
+  const data=checkedItem();if(!data)return;
+  const json=JSON.stringify({format:'RAVE',version:1,firmware:'sync-8',type:scope,data},null,2);
+  const a=document.createElement('a');
+  a.download='RAVE-'+destination().replace(/[^a-z0-9]+/gi,'-')+'.'+formats[scope].ext;
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  box.close();
+};
+$('importItem').onclick=()=>{$('pickFile').value='';$('pickFile').click()};
+$('pickFile').onchange=async e=>{
+  const file=e.target.files[0],id=++fileRead;if(!file)return;
+  try{
+    requireValue(file.size<=65536,'File too large. Choose a RAVE configuration.');
+    const text=await file.text();if(id!==fileRead||!box.open)return;
+    const obj=JSON.parse(text);
+    requireValue(obj?.format==='RAVE'&&obj.version===1&&['sync-7','sync-8'].includes(obj.firmware)&&obj.type===scope,
+      'Choose a RAVE .'+formats[scope].ext+' file for this tab.');
+    const data=formats[scope].parse(obj.data);
+    review(scope==='device'?'Restore':'Import','Replace '+destination()+' in the editor with '+file.name+'? '+describe(data),()=>replaceItem(data));
+  }catch(err){$('toolError').textContent=err instanceof SyntaxError?'Invalid JSON file.':err.message}
+};
+const initial=structuredClone(state());
+function options(list){return list.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}
+$('trigger').innerHTML=options(TRIG);
+$('trigger').onchange=e=>{cur_().tr=+e.target.value;render()};
+$('hold').oninput=e=>{gl.hold=+e.target.value;render()};
+$('sys').oninput=e=>{cur_().hex=e.target.value;render()};
+$('addAction').onclick=()=>{
+  const c=cur_();if(c.more.length>=7)return;
+  c.more.push({tr:c.tr,type:0,cond:0,n:20,v:127,hex:''});
+  render();$('extra').lastElementChild.scrollIntoView({block:'center',behavior:'smooth'});
+};
+function extraRow(i){
+  const el=document.createElement('section');el.className='actionRow';
+  el.innerHTML=`<div class="actionBar"><b>Action ${i+2}</b>
+    <button class="btn sm" aria-label="Move up">↑</button>
+    <button class="btn sm" aria-label="Move down">↓</button>
+    <button class="btn sm" aria-label="Remove action">Remove</button></div>
+    <div class="actionGrid">
+      <label class="field"><span>Trigger</span><select data-k="tr">${options(TRIG)}</select></label>
+      <label class="field"><span>Message</span><select data-k="type">${options(TYPES)}</select></label>
+      <label class="field"><span class="numTitle">CC number</span><input data-k="n" type="number" min="0" max="127" inputmode="numeric"></label>
+      <label class="field"><span>Value</span><input data-k="v" type="number" min="0" max="127" inputmode="numeric"></label>
+    </div>
+    <label class="field"><span>SysEx · hex, including F0 and F7</span><textarea data-k="hex" placeholder="F0 … F7" rows="2" spellcheck="false" maxlength="300"></textarea></label>
+    <label class="field"><span>Condition</span><select data-k="cond">${options(CONDITIONS)}</select></label>`;
+  const buttons=el.querySelectorAll('button');
+  buttons[0].disabled=i===0;
+  buttons.forEach((b,j)=>b.onclick=()=>{
+    const arr=cur_().more;
+    const [a]=arr.splice(i,1);if(j!==2)arr.splice(i+(j?1:-1),0,a);
+    render();
+  });
+  for(const field of el.querySelectorAll('[data-k]')){
+    const k=field.dataset.k;
+    field[field.tagName==='SELECT'?'onchange':'oninput']=()=>{
+      const a=cur_().more[i];
+      a[k]=k==='hex'?field.value:field.value===''?NaN:+field.value;
+      if(k==='type'){
+        if(a.type===2)a.n=0;
+        if(a.type!==0)a.v=127;
+        if(a.type!==2)a.hex='';
+      }
+      render();
+    };
+  }
+  return el;
+}
+function renderActions(c){
+  $('hold').value=gl.hold;$('holdValue').textContent=gl.hold+' ms';
+  $('trigger').value=c.tr;$('trigger').disabled=c.fn===10||(c.fn===8&&c.ind===1);
+  $('sysField').hidden=c.fn!==11;setVal($('sys'),c.hex);
+  $('modes').parentElement.hidden=c.fn>=10;
+  $('triggerHint').textContent=[
+    'Fires on press, even when you hold or double tap.',
+    'Fires on every release, including after a hold.',
+    'Short press only. Waits 300 ms if Double Tap is assigned.',
+    'Fires once after '+gl.hold+' ms. Adjust in Settings.',
+    'Two short releases less than 300 ms apart.'
+  ][c.tr];
+  if(c.fn===10)$('triggerHint').textContent='Primary action disabled. Choose a function or add actions below.';
+  if(c.fn===8&&c.ind===1)$('triggerHint').textContent='Press & Release uses both edges. Choose another behavior to change the trigger.';
+  const list=$('extra');
+  while(list.children.length>c.more.length)list.lastElementChild.remove();
+  c.more.forEach((a,i)=>{
+    if(!list.children[i])list.append(extraRow(i));
+    const el=list.children[i];
+    el.querySelectorAll('button')[1].disabled=i===c.more.length-1;
+    for(const field of el.querySelectorAll('[data-k]')){
+      const k=field.dataset.k;
+      field.parentElement.hidden=k==='n'?a.type===2:k==='v'?a.type!==0:k==='hex'?a.type!==2:false;
+      if(field.tagName==='SELECT')field.value=a[k];else setVal(field,a[k]);
+    }
+    el.querySelector('.numTitle').textContent=a.type===1?'Program':'CC number';
+  });
+  $('addAction').disabled=c.more.length>=7;
+  $('actionCount').textContent=(1+c.more.length)+' / 8';
+  const bad=banks.flat().findIndex(b=>btnErr(b));
+  let size=null;
+  if(bad<0)size=encode8(state()).length;
+  capacityOK=size!==null&&size<=1024;
+  $('used').textContent=bad>=0?'Check '+locationName(Math.floor(bad/6),bad%6):size+' / 1024 B'+(size>1024?' · '+(size-1024)+' B over':'');
+  $('meter').value=size||0;
+  $('memory').classList.toggle('invalid',!capacityOK);
+  $('migration').textContent=!saved||format8===8?'':format8===7?'Loaded sync-7. Back up in Tools → Device before Save converts all banks.':'No valid layout on device. Restore a backup or Save to initialize.';
+}
+
 render();
 
 </script>
